@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FreshPOS — Laporan Penjualan Harian</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'] },
+          colors: {
+            fresh: {
+              canvas: '#F2F7F4',
+              mint: '#E6F3EC',
+              lime: '#E5F8C8',
+              logoLime: '#EBFAC8',
+              logoLeaf: '#65B741',
+              primary: '#2E604A',
+              dark: '#1D4232',
+              tealCard: '#3B6E57',
+              charcoal: '#1A2420',
+              slate: '#687770',
+              border: '#DCE9E2'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body { background-color: #F2F7F4; color: #1A2420; font-family: 'Plus Jakarta Sans', sans-serif; }
+  </style>
+</head>
+<body class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col lg:flex-row bg-fresh-canvas antialiased">
+
+  <!-- SIDEBAR -->
+  <aside class="w-full lg:w-60 lg:h-full bg-fresh-primary text-white flex flex-col justify-between p-5 shrink-0">
+    <div class="space-y-7">
+      <a href="beranda.html" class="flex items-center space-x-3 px-1 pt-1">
+        <div class="w-9 h-9 rounded-full overflow-hidden shrink-0">
+          <img
+              src="Assets/Logo FreshPOS.png"
+              alt="Logo FreshPOS"
+              onerror="this.onerror=null; this.src='../Assets/Logo FreshPOS.png';"
+              class="w-full h-full object-cover"
+            >
+        </div>
+        <span class="text-lg font-extrabold tracking-tight text-white">FreshPOS</span>
+      </a>
+
+      <div class="space-y-1.5">
+        <p class="text-[10px] font-bold uppercase tracking-widest text-white/60 px-3 mb-2">WORKSPACE KASIR</p>
+        <nav class="space-y-1 text-xs">
+          <a href="kasir.html" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-white/75 hover:bg-white/10">
+            <div class="flex items-center space-x-3"><span class="text-white/50 font-bold text-[11px]">01</span><span>Kasir</span></div>
+          </a>
+          <a href="produk-stok.html" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-white/75 hover:bg-white/10">
+            <div class="flex items-center space-x-3"><span class="text-white/50 font-bold text-[11px]">02</span><span>Produk & stok</span></div>
+            <span class="min-w-[26px] h-6 px-2 rounded-full bg-fresh-lime text-fresh-primary text-[10px] font-extrabold inline-flex items-center justify-center">25</span>
+          </a>
+          <a href="laporan-penjualan.html" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl bg-white/15 text-white font-extrabold">
+            <div class="flex items-center space-x-3"><span class="text-white/70 font-bold text-[11px]">03</span><span>Laporan penjualan</span></div>
+            <span class="min-w-[26px] h-6 px-2 rounded-full bg-fresh-lime text-fresh-primary text-[10px] font-extrabold inline-flex items-center justify-center">2</span>
+          </a>
+          <a href="kendala-tutup-register.html" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-white/75 hover:bg-white/10">
+            <div class="flex items-center space-x-3"><span class="text-white/50 font-bold text-[11px]">04</span><span>Kendala produk</span></div>
+            <span class="min-w-[26px] h-6 px-2 rounded-full bg-fresh-lime text-fresh-primary text-[10px] font-extrabold inline-flex items-center justify-center">2</span>
+          </a>
+        </nav>
+      </div>
+    </div>
+
+    <div class="space-y-3 pt-4">
+      <div class="bg-fresh-tealCard rounded-2xl p-3.5">
+        <span class="text-[10px] font-extrabold uppercase tracking-wider text-fresh-lime">REGISTER #01</span>
+        <p class="text-xs font-bold text-white mt-0.5">Shift pagi · Aktif</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- RIGHT AREA (Tanpa Rekap Metode Pembayaran) -->
+  <div class="flex-1 lg:h-full flex flex-col min-w-0 overflow-hidden">
+    <header class="bg-white border-b border-fresh-border px-6 md:px-8 py-4 flex items-center justify-between shrink-0">
+      <div>
+        <p class="text-[11px] text-fresh-slate font-medium">FreshPOS / Operasional</p>
+        <h1 class="text-2xl font-extrabold text-fresh-charcoal tracking-tight">Laporan penjualan</h1>
+      </div>
+      <div class="text-right">
+        <p class="text-xs font-extrabold text-fresh-charcoal">Bianca Aurelia S.</p>
+        <p class="text-[11px] font-medium text-fresh-primary mt-0.5">Online • Kasir / Register 01</p>
+      </div>
+    </header>
+
+    <div class="flex-1 lg:overflow-hidden px-6 md:px-8 py-5 flex flex-col space-y-4">
+      <div class="shrink-0 grid grid-cols-2 xl:grid-cols-4 gap-3.5">
+        <div class="bg-white rounded-2xl p-3.5 border border-fresh-border">
+          <span class="text-[11px] font-medium text-fresh-slate">Total Pendapatan Omzet</span>
+          <p class="text-lg font-extrabold text-fresh-primary mt-0.5">Rp58.220</p>
+        </div>
+        <div class="bg-white rounded-2xl p-3.5 border border-fresh-border">
+          <span class="text-[11px] font-medium text-fresh-slate">Total Pesanan Selesai</span>
+          <p class="text-lg font-extrabold text-fresh-charcoal mt-0.5">2 Pesanan</p>
+        </div>
+        <div class="bg-white rounded-2xl p-3.5 border border-fresh-border">
+          <span class="text-[11px] font-medium text-fresh-slate">Total Berat Terjual</span>
+          <p class="text-lg font-extrabold text-fresh-charcoal mt-0.5">1.280 g (1,28 kg)</p>
+        </div>
+        <div class="bg-white rounded-2xl p-3.5 border border-fresh-border">
+          <span class="text-[11px] font-medium text-fresh-slate">Rata-rata Nilai Keranjang</span>
+          <p class="text-lg font-extrabold text-fresh-primary mt-0.5">Rp29.110</p>
+        </div>
+      </div>
+
+      <div class="flex-1 grid grid-cols-1 xl:grid-cols-12 gap-6 items-start min-h-0 lg:overflow-hidden">
+        <div class="xl:col-span-8 lg:h-full bg-white rounded-[24px] p-5 border border-fresh-border flex flex-col min-h-0 overflow-hidden">
+          <div class="flex-1 overflow-y-auto pr-1">
+            <table class="w-full text-left border-collapse">
+              <thead class="sticky top-0 bg-white z-10">
+                <tr class="border-b border-fresh-border text-[11px] font-extrabold uppercase tracking-wider text-fresh-slate">
+                  <th class="pb-3 pr-3">ID & Waktu Transaksi</th>
+                  <th class="pb-3 px-3">Item Dibeli</th>
+                  <th class="pb-3 px-3">Total Berat</th>
+                  <th class="pb-3 px-3">Metode Bayar</th>
+                  <th class="pb-3 px-3">Total Tagihan</th>
+                  <th class="pb-3 pl-3 text-right">Struk</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-fresh-border text-xs">
+                <tr>
+                  <td class="py-3 pr-3 font-extrabold">#TRX-160926-0068<br><span class="text-[10px] text-fresh-slate font-normal">16 Sep 2026 • 09:09 WIB</span></td>
+                  <td class="py-3 px-3 font-bold">Persik, Rasberi</td>
+                  <td class="py-3 px-3 font-bold">430 g</td>
+                  <td class="py-3 px-3 font-bold text-fresh-primary">QRIS Dinamis</td>
+                  <td class="py-3 px-3 font-extrabold text-fresh-primary">Rp24.087</td>
+                  <td class="py-3 pl-3 text-right"><a href="pembayaran-struk.html" class="px-3 py-1.5 rounded-lg bg-fresh-mint text-fresh-primary font-bold">Struk</a></td>
+                </tr>
+                <tr>
+                  <td class="py-3 pr-3 font-extrabold">#TRX-160926-0067<br><span class="text-[10px] text-fresh-slate font-normal">16 Sep 2026 • 08:42 WIB</span></td>
+                  <td class="py-3 px-3 font-bold">Stroberi, Lemon</td>
+                  <td class="py-3 px-3 font-bold">850 g</td>
+                  <td class="py-3 px-3 font-bold text-fresh-primary">Tunai (Cash)</td>
+                  <td class="py-3 px-3 font-extrabold text-fresh-primary">Rp34.133</td>
+                  <td class="py-3 pl-3 text-right"><a href="pembayaran-struk.html" class="px-3 py-1.5 rounded-lg bg-fresh-mint text-fresh-primary font-bold">Struk</a></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="xl:col-span-4">
+          <div class="bg-white rounded-[24px] p-5 border border-fresh-border space-y-3">
+            <div>
+              <h3 class="text-base font-extrabold text-fresh-charcoal">Produk Terlaris Hari Ini</h3>
+              <p class="text-xs text-fresh-slate">Berdasarkan volume berat & total penjualan.</p>
+            </div>
+            <div class="divide-y divide-fresh-border text-xs">
+              <div class="py-2.5 flex justify-between"><span class="font-extrabold">1. Stroberi</span><span class="font-extrabold text-fresh-primary">28 kg terjual</span></div>
+              <div class="py-2.5 flex justify-between"><span class="font-extrabold">2. Apel Merah</span><span class="font-extrabold text-fresh-primary">24 kg terjual</span></div>
+              <div class="py-2.5 flex justify-between"><span class="font-extrabold">3. Persik</span><span class="font-extrabold text-fresh-primary">20 kg terjual</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

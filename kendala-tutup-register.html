@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FreshPOS — Kendala Produk & Tutup Register</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'] },
+          colors: {
+            fresh: {
+              canvas: '#F2F7F4',
+              mint: '#E6F3EC',
+              lime: '#E5F8C8',
+              logoLime: '#EBFAC8',
+              logoLeaf: '#65B741',
+              primary: '#2E604A',
+              dark: '#1D4232',
+              tealCard: '#3B6E57',
+              charcoal: '#1A2420',
+              slate: '#687770',
+              border: '#DCE9E2'
+            }
+          },
+          boxShadow: {
+            'soft': '0 14px 34px -10px rgba(46, 96, 74, 0.12)',
+            'card': '0 6px 24px -6px rgba(26, 36, 32, 0.06)'
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body { background-color: #F2F7F4; color: #1A2420; font-family: 'Plus Jakarta Sans', sans-serif; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #F2F7F4; }
+    ::-webkit-scrollbar-thumb { background: #B8D0C3; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #2E604A; }
+  </style>
+</head>
+<body class="min-h-screen bg-fresh-canvas antialiased">
+
+  <!-- Toast Notification -->
+  <div id="toastNotification" class="fixed top-5 right-5 z-50 hidden items-center space-x-3 bg-fresh-charcoal text-white px-5 py-3.5 rounded-2xl shadow-xl border border-white/10">
+    <div class="w-8 h-8 rounded-xl bg-fresh-primary flex items-center justify-center text-fresh-lime shrink-0">
+      <i class="ph-bold ph-check text-lg"></i>
+    </div>
+    <div class="text-xs">
+      <p id="toastTitle" class="font-bold">Berhasil</p>
+      <p id="toastMessage" class="text-white/80">Perubahan telah disimpan.</p>
+    </div>
+  </div>
+
+  <!-- VIEW 1: KENDALA PRODUK (SERAGAM DENGAN HALAMAN OPERASIONAL LAINNYA) -->
+  <section id="view-kendala" class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col lg:flex-row">
+    <!-- SIDEBAR KIRI (FROZEN & SERAGAM) -->
+    <aside class="w-full lg:w-60 lg:h-full bg-fresh-primary text-white flex flex-col justify-between p-5 shrink-0 lg:overflow-y-auto">
+      <div class="space-y-7">
+        <a href="beranda.html" class="flex items-center space-x-3 px-1 pt-1 cursor-pointer">
+          <div class="w-9 h-9 rounded-full overflow-hidden shrink-0">
+            <img
+              src="Assets/Logo FreshPOS.png"
+              alt="Logo FreshPOS"
+              onerror="this.onerror=null; this.src='../Assets/Logo FreshPOS.png';"
+              class="w-full h-full object-cover"
+            >
+          </div>
+          <span class="text-lg font-extrabold tracking-tight text-white">FreshPOS</span>
+        </a>
+
+        <div class="space-y-1.5">
+          <p class="text-[10px] font-bold uppercase tracking-widest text-white/60 px-3 mb-2">WORKSPACE KASIR</p>
+          <nav class="space-y-1 text-xs">
+            <a href="kasir.html" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-white/75 hover:bg-white/10 hover:text-white font-semibold transition">
+              <div class="flex items-center space-x-3">
+                <span class="text-white/50 font-bold text-[11px]">01</span>
+                <span>Kasir</span>
+              </div>
+            </a>
+
+            <a href="produk-stok.html" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-white/75 hover:bg-white/10 hover:text-white font-semibold transition">
+              <div class="flex items-center space-x-3">
+                <span class="text-white/50 font-bold text-[11px]">02</span>
+                <span>Produk & stok</span>
+              </div>
+              <span class="min-w-[26px] h-6 px-2 rounded-full bg-fresh-lime text-fresh-primary text-[10px] font-extrabold inline-flex items-center justify-center shrink-0">50</span>
+            </a>
+
+            <a href="laporan-penjualan.html" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-white/75 hover:bg-white/10 hover:text-white font-semibold transition">
+              <div class="flex items-center space-x-3">
+                <span class="text-white/50 font-bold text-[11px]">03</span>
+                <span>Laporan penjualan</span>
+              </div>
+              <span class="min-w-[26px] h-6 px-2 rounded-full bg-fresh-lime text-fresh-primary text-[10px] font-extrabold inline-flex items-center justify-center shrink-0">2</span>
+            </a>
+
+            <a href="kendala-tutup-register.html" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl bg-white/15 text-white font-extrabold transition">
+              <div class="flex items-center space-x-3">
+                <span class="text-white/70 font-bold text-[11px]">04</span>
+                <span>Kendala produk</span>
+              </div>
+              <span id="sidebarIssueBadge" class="min-w-[26px] h-6 px-2 rounded-full bg-fresh-lime text-fresh-primary text-[10px] font-extrabold inline-flex items-center justify-center shrink-0">1</span>
+            </a>
+          </nav>
+        </div>
+      </div>
+
+      <div class="space-y-3 pt-4">
+        <div class="bg-fresh-tealCard rounded-2xl p-3.5">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-fresh-lime">REGISTER #01</span>
+          <p class="text-xs font-bold text-white mt-0.5">Shift pagi · Aktif</p>
+        </div>
+        <div class="pt-1 px-2">
+          <button onclick="showView('tutup')" class="text-xs font-bold text-white/80 hover:text-white transition cursor-pointer">
+            Keluar register
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- AREA KANAN (HEADER PUTIH SERAGAM + KONTEN FREEZE) -->
+    <div class="flex-1 lg:h-full flex flex-col min-w-0 overflow-hidden">
+      <header class="bg-white border-b border-fresh-border px-6 md:px-8 py-4 flex items-center justify-between shrink-0">
+        <div>
+          <p class="text-[11px] text-fresh-slate font-medium">FreshPOS / Operasional</p>
+          <h1 class="text-2xl font-extrabold text-fresh-charcoal tracking-tight">Kendala produk</h1>
+        </div>
+        <div class="text-right">
+          <p class="text-xs font-extrabold text-fresh-charcoal">Bianca Aurelia S.</p>
+          <p class="text-[11px] font-medium text-fresh-primary mt-0.5">
+            Online <span class="text-fresh-logoLime">•</span> Kasir / Register 01
+          </p>
+        </div>
+      </header>
+
+      <div class="flex-1 lg:overflow-hidden px-6 md:px-8 py-5 flex flex-col space-y-4">
+        <!-- FROZEN TOP TITLE & ACTION BUTTONS -->
+        <div class="shrink-0 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-extrabold text-fresh-charcoal tracking-tight">Sortir & kualitas produk segar.</h2>
+            <p class="text-xs text-fresh-slate mt-0.5">Catat produk memar, layu, atau rusak agar stok gudang tetap akurat.</p>
+          </div>
+          <div class="flex items-center space-x-2.5">
+            <button type="button" onclick="exportIssueCSV()" class="px-4 py-2.5 rounded-xl bg-fresh-primary hover:bg-fresh-dark text-white font-extrabold text-xs flex items-center space-x-2 transition cursor-pointer">
+              <i class="ph-bold ph-download-simple"></i>
+              <span>Ekspor CSV Kendala</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- FROZEN SEARCH & FILTER PILLS -->
+        <div class="shrink-0 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <div class="flex-1">
+            <input
+              type="text"
+              id="issueSearchInput"
+              oninput="renderIssues()"
+              placeholder="Cari nama produk atau jenis kendala..."
+              class="w-full px-4 py-2.5 rounded-xl bg-white border border-fresh-border text-xs font-medium text-fresh-charcoal placeholder:text-fresh-slate focus:outline-none focus:border-fresh-primary"
+            >
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="setIssueFilter('Semua')" id="iss-filter-Semua" class="px-4 py-2.5 rounded-xl text-xs font-extrabold transition bg-fresh-primary text-white">Semua</button>
+            <button onclick="setIssueFilter('Perlu Tindakan')" id="iss-filter-Perlu Tindakan" class="px-4 py-2.5 rounded-xl text-xs font-bold transition bg-white border border-fresh-border text-fresh-charcoal hover:border-fresh-primary">Perlu Tindakan</button>
+            <button onclick="setIssueFilter('Selesai')" id="iss-filter-Selesai" class="px-4 py-2.5 rounded-xl text-xs font-bold transition bg-white border border-fresh-border text-fresh-charcoal hover:border-fresh-primary">Selesai</button>
+          </div>
+        </div>
+
+        <!-- FROZEN 4 METRIC SUMMARY CARDS -->
+        <div class="shrink-0 grid grid-cols-2 xl:grid-cols-4 gap-3.5">
+          <div class="bg-white rounded-2xl p-3.5 border border-fresh-border">
+            <span class="text-[11px] font-medium text-fresh-slate">Total Laporan Sortir</span>
+            <p id="metricIssueTotal" class="text-lg font-extrabold text-fresh-charcoal mt-0.5">2 Laporan</p>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 border border-fresh-border">
+            <span class="text-[11px] font-medium text-fresh-slate">Perlu Tindakan Segera</span>
+            <p id="metricIssuePending" class="text-lg font-extrabold text-amber-600 mt-0.5">1 Produk</p>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 border border-fresh-border">
+            <span class="text-[11px] font-medium text-fresh-slate">Total Berat Tersortir</span>
+            <p id="metricIssueKg" class="text-lg font-extrabold text-fresh-primary mt-0.5">5 kg (5.000 g)</p>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 border border-fresh-border">
+            <span class="text-[11px] font-medium text-fresh-slate">Telah Diselesaikan</span>
+            <p id="metricIssueResolved" class="text-lg font-extrabold text-fresh-primary mt-0.5">1 Laporan</p>
+          </div>
+        </div>
+
+        <!-- MAIN 2-COLUMN WORKSPACE: TABLE (8 COLS) & FORM (4 COLS) -->
+        <div class="flex-1 grid grid-cols-1 xl:grid-cols-12 gap-6 items-start min-h-0 lg:overflow-hidden">
+          <!-- LEFT 8 COLS: SCROLLABLE ISSUE TABLE -->
+          <div class="xl:col-span-8 lg:h-full bg-white rounded-[24px] p-5 border border-fresh-border shadow-card flex flex-col min-h-0 overflow-hidden">
+            <div class="flex-1 overflow-y-auto pr-1">
+              <table class="w-full text-left border-collapse">
+                <thead class="sticky top-0 bg-white z-10">
+                  <tr class="border-b border-fresh-border text-[11px] font-extrabold uppercase tracking-wider text-fresh-slate">
+                    <th class="pb-3 pr-3">Produk & Waktu</th>
+                    <th class="pb-3 px-3">Kondisi</th>
+                    <th class="pb-3 px-3">Berat</th>
+                    <th class="pb-3 px-3">Tindakan & Catatan</th>
+                    <th class="pb-3 px-3">Status</th>
+                    <th class="pb-3 pl-3 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="issueTableBody" class="divide-y divide-fresh-border text-xs"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- RIGHT 4 COLS: FORM LAPORKAN KENDALA BARU -->
+          <div class="xl:col-span-4 lg:h-full overflow-y-auto pr-1">
+            <div class="bg-white rounded-[24px] p-5 border border-fresh-border shadow-card space-y-4">
+              <div>
+                <h3 class="text-base font-extrabold text-fresh-charcoal">Laporkan Kendala Baru</h3>
+                <p class="text-xs text-fresh-slate">Temuan sortir harian kasir atau staf gudang.</p>
+              </div>
+              <form onsubmit="handleAddIssue(event)" class="space-y-3 text-xs">
+                <div>
+                  <label class="block font-bold text-fresh-charcoal mb-1">Pilih Produk (50 SKU Tersedia)</label>
+                  <select id="kendalaProductSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-fresh-mint border border-fresh-border font-bold text-fresh-charcoal">
+                    <option>Alpukat</option>
+                    <option>Anggur Muscat</option>
+                    <option>Anggur</option>
+                    <option>Apel Hijau</option>
+                    <option>Apel Merah</option>
+                    <option>Bawang Bombay</option>
+                    <option>Bawang Merah</option>
+                    <option>Bayam</option>
+                    <option>Bit</option>
+                    <option>Blueberi</option>
+                    <option>Brokoli</option>
+                    <option>Buah Naga</option>
+                    <option>Buncis</option>
+                    <option>Cabai Rawit</option>
+                    <option>Ceri</option>
+                    <option>Edamame</option>
+                    <option>Jagung</option>
+                    <option>Jambu Air</option>
+                    <option>Jeruk Nipis</option>
+                    <option>Jeruk</option>
+                    <option>Kangkung</option>
+                    <option>Kentang</option>
+                    <option>Kesemek Merah</option>
+                    <option>Kol Merah</option>
+                    <option>Labu</option>
+                    <option>Lemon</option>
+                    <option>Mangga</option>
+                    <option>Manggis</option>
+                    <option>Nanas</option>
+                    <option>Paprika Kuning</option>
+                    <option>Paprika Merah</option>
+                    <option>Persik</option>
+                    <option>Pir</option>
+                    <option>Pisang</option>
+                    <option>Plum</option>
+                    <option>Rambutan</option>
+                    <option>Rasberi</option>
+                    <option>Sawi</option>
+                    <option>Selada</option>
+                    <option>Semangka</option>
+                    <option>Sirsak</option>
+                    <option>Stroberi</option>
+                    <option>Terong</option>
+                    <option>Timun</option>
+                    <option>Tomat Ceri</option>
+                    <option>Tomat</option>
+                    <option>Ubi Jalar</option>
+                    <option>Ubi Ungu</option>
+                    <option>Wortel</option>
+                    <option>Melon</option>
+                  </select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block font-bold text-fresh-charcoal mb-1">Kondisi</label>
+                    <select id="kendalaTypeSelect" class="w-full px-3 py-2.5 rounded-xl bg-fresh-mint border border-fresh-border font-bold text-fresh-charcoal">
+                      <option value="Terlalu Matang / Lembek">Terlalu Matang</option>
+                      <option value="Layu / Kering">Layu / Kering</option>
+                      <option value="Memar Pengiriman">Memar Kiriman</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block font-bold text-fresh-charcoal mb-1">Berat (Kg)</label>
+                    <input type="number" id="kendalaQtyInput" step="0.5" min="0.5" value="1" required class="w-full px-3.5 py-2.5 rounded-xl bg-fresh-mint border border-fresh-border font-extrabold text-fresh-primary">
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block font-bold text-fresh-charcoal mb-1">Tindakan</label>
+                  <select id="kendalaActionSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-fresh-mint border border-fresh-border font-bold text-fresh-charcoal">
+                    <option value="Potong Stok & Sortir">Potong Stok & Sortir</option>
+                    <option value="Retur ke Pemasok">Retur ke Pemasok</option>
+                    <option value="Diskon Cepat 50%">Diskon Cepat 50%</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block font-bold text-fresh-charcoal mb-1">Catatan Singkat</label>
+                  <input type="text" id="kendalaNoteInput" required placeholder="Contoh: Disisihkan saat sortir pagi..." class="w-full px-3.5 py-2.5 rounded-xl bg-fresh-mint border border-fresh-border">
+                </div>
+
+                <button type="submit" class="w-full py-3 rounded-xl bg-fresh-primary hover:bg-fresh-dark text-white font-extrabold text-xs transition cursor-pointer">
+                  + Simpan Laporan Kendala
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: KONFIRMASI TUTUP REGISTER -->
+  <section id="view-tutup" class="min-h-screen hidden items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg rounded-[28px] p-7 border border-fresh-border shadow-card space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 font-extrabold text-[11px]">Rekonsiliasi Akhir Shift</span>
+          <h1 class="text-xl font-extrabold text-fresh-charcoal mt-1.5">Konfirmasi Tutup Register #01</h1>
+        </div>
+        <div class="w-11 h-11 rounded-2xl bg-fresh-mint text-fresh-primary flex items-center justify-center">
+          <i class="ph-bold ph-lock-key text-2xl"></i>
+        </div>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-fresh-mint/80 border border-fresh-border space-y-2 text-xs">
+        <div class="flex justify-between"><span class="text-fresh-slate">Kasir Bertugas</span><span class="font-extrabold">Bianca Aurelia S.</span></div>
+        <div class="flex justify-between"><span class="text-fresh-slate">Modal Kas Awal</span><span class="font-bold">Rp500.000</span></div>
+        <div class="flex justify-between"><span class="text-fresh-slate">Total Penjualan Shift Ini</span><span class="font-extrabold text-fresh-primary">Rp58.220</span></div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 pt-2">
+        <button onclick="showView('kendala')" class="py-3.5 rounded-xl bg-fresh-mint text-fresh-charcoal font-extrabold text-xs">← Kembali</button>
+        <button onclick="showView('ditutup')" class="py-3.5 rounded-xl bg-fresh-primary text-white font-extrabold text-xs shadow-md">Tutup Register & Selesai</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: REGISTER #01 DITUTUP (TEPAT DI TENGAH & DIPERBESAR) -->
+  <section id="view-ditutup" class="min-h-screen w-full hidden items-center justify-center p-6 bg-fresh-canvas">
+    <div class="bg-white w-full max-w-lg rounded-[32px] p-10 sm:p-12 border border-fresh-border shadow-soft text-center space-y-6 mx-auto">
+      <div class="w-20 h-20 rounded-3xl bg-fresh-lime text-fresh-primary flex items-center justify-center mx-auto shadow-xs">
+        <i class="ph-bold ph-check-circle text-5xl"></i>
+      </div>
+      <div class="space-y-2">
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-fresh-charcoal">Register #01 Ditutup</h1>
+        <p class="text-sm text-fresh-slate leading-relaxed max-w-sm mx-auto">Laporan penjualan dan stok akhir shift telah disinkronkan ke Workspace Owner.</p>
+      </div>
+      <div class="pt-3 flex flex-col gap-3">
+        <a href="login.html" class="w-full py-4 rounded-full bg-fresh-primary hover:bg-fresh-dark text-white font-extrabold text-sm transition shadow-md">
+          Login Shift Berikutnya
+        </a>
+        <a href="beranda.html" class="w-full py-3.5 rounded-full bg-fresh-mint hover:bg-fresh-lime text-fresh-primary font-extrabold text-sm transition">
+          Kembali ke Beranda
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    let issueFilter = 'Semua';
+    let issues = [
+      { id: 'ISS-001', product: 'Stroberi', qty: 2, type: 'Terlalu Matang / Lembek', action: 'Potong Stok & Sortir', note: 'Disisihkan saat sortir pagi', status: 'Perlu Tindakan', time: '07:30 WIB' },
+      { id: 'ISS-002', product: 'Bayam', qty: 3, type: 'Layu / Kering', action: 'Retur ke Pemasok', note: 'Kena panas pengiriman', status: 'Selesai', time: '08:15 WIB' }
+    ];
+
+    function showToast(title, msg) {
+      const t = document.getElementById('toastNotification');
+      document.getElementById('toastTitle').textContent = title;
+      document.getElementById('toastMessage').textContent = msg;
+      t.classList.remove('hidden');
+      t.classList.add('flex');
+      setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 2600);
+    }
+
+    function setIssueFilter(status) {
+      issueFilter = status;
+      ['Semua', 'Perlu Tindakan', 'Selesai'].forEach(s => {
+        const btn = document.getElementById(`iss-filter-${s}`);
+        if (btn) {
+          btn.className = s === status
+            ? 'px-4 py-2.5 rounded-xl text-xs font-extrabold transition bg-fresh-primary text-white'
+            : 'px-4 py-2.5 rounded-xl text-xs font-bold transition bg-white border border-fresh-border text-fresh-charcoal hover:border-fresh-primary';
+        }
+      });
+      renderIssues();
+    }
+
+    function renderIssues() {
+      const search = (document.getElementById('issueSearchInput')?.value || '').toLowerCase();
+      const filtered = issues.filter(i => {
+        const matchStatus = issueFilter === 'Semua' || i.status === issueFilter;
+        const matchSearch = i.product.toLowerCase().includes(search) || i.type.toLowerCase().includes(search) || i.action.toLowerCase().includes(search);
+        return matchStatus && matchSearch;
+      });
+
+      document.getElementById('issueTableBody').innerHTML = filtered.map(item => `
+        <tr class="hover:bg-fresh-mint/40 transition">
+          <td class="py-3 pr-3">
+            <p class="font-extrabold text-fresh-charcoal">${item.product}</p>
+            <p class="text-[10px] text-fresh-slate">${item.time}</p>
+          </td>
+          <td class="py-3 px-3 font-semibold text-fresh-charcoal">${item.type}</td>
+          <td class="py-3 px-3 font-extrabold text-fresh-charcoal">${item.qty} kg <span class="text-[10px] text-fresh-slate font-normal">(${(item.qty * 1000).toLocaleString('id-ID')} g)</span></td>
+          <td class="py-3 px-3">
+            <p class="font-bold text-fresh-primary">${item.action}</p>
+            <p class="text-[10px] text-fresh-slate">${item.note}</p>
+          </td>
+          <td class="py-3 px-3">
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold ${item.status === 'Selesai' ? 'bg-fresh-lime text-fresh-primary' : 'bg-amber-100 text-amber-800'}">
+              ${item.status}
+            </span>
+          </td>
+          <td class="py-3 pl-3 text-right">
+            ${item.status !== 'Selesai'
+              ? `<button onclick="resolveIssue('${item.id}')" class="px-3 py-1 rounded-lg bg-fresh-mint hover:bg-fresh-lime text-fresh-primary font-extrabold text-[11px] transition cursor-pointer">Selesaikan</button>`
+              : '<span class="text-fresh-primary text-xs font-extrabold">✓ Selesai</span>'}
+          </td>
+        </tr>
+      `).join('');
+
+      // Update Metrics & Sidebar Badge
+      const pendingCount = issues.filter(i => i.status !== 'Selesai').length;
+      const resolvedCount = issues.filter(i => i.status === 'Selesai').length;
+      const totalKg = issues.reduce((acc, i) => acc + i.qty, 0);
+
+      document.getElementById('sidebarIssueBadge').textContent = pendingCount;
+      document.getElementById('metricIssueTotal').textContent = `${issues.length} Laporan`;
+      document.getElementById('metricIssuePending').textContent = `${pendingCount} Produk`;
+      document.getElementById('metricIssueKg').textContent = `${totalKg} kg (${(totalKg * 1000).toLocaleString('id-ID')} g)`;
+      document.getElementById('metricIssueResolved').textContent = `${resolvedCount} Laporan`;
+    }
+
+    function handleAddIssue(e) {
+      e.preventDefault();
+      const product = document.getElementById('kendalaProductSelect').value;
+      const type = document.getElementById('kendalaTypeSelect').value;
+      const qty = parseFloat(document.getElementById('kendalaQtyInput').value) || 1;
+      const action = document.getElementById('kendalaActionSelect').value;
+      const note = document.getElementById('kendalaNoteInput').value;
+
+      issues.unshift({
+        id: `ISS-${Date.now().toString().slice(-4)}`,
+        product,
+        qty,
+        type,
+        action,
+        note,
+        status: 'Perlu Tindakan',
+        time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB'
+      });
+
+      renderIssues();
+      showToast('Kendala Dicatat', `Laporan sortir ${qty} kg ${product} berhasil ditambahkan.`);
+      document.getElementById('kendalaNoteInput').value = '';
+    }
+
+    function resolveIssue(id) {
+      const target = issues.find(i => i.id === id);
+      if (target) {
+        target.status = 'Selesai';
+        renderIssues();
+        showToast('Kendala Selesai', `Tindakan untuk ${target.product} telah diselesaikan.`);
+      }
+    }
+
+    function exportIssueCSV() {
+      showToast('Laporan Diekspor', 'File CSV Kendala Produk berhasil diunduh.');
+    }
+
+    function showView(v) {
+      ['kendala', 'tutup', 'ditutup'].forEach(id => {
+        const el = document.getElementById(`view-${id}`);
+        if (id === v) {
+          el.classList.remove('hidden');
+          el.classList.add('flex');
+        } else {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        }
+      });
+    }
+
+    window.onload = function() {
+      renderIssues();
+      if (window.location.hash === '#tutup') {
+        showView('tutup');
+      }
+    };
+  </script>
+</body>
+</html>

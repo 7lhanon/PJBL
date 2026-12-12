@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FreshPOS — Login Akun & Persiapan Shift</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'] },
+          colors: {
+            fresh: {
+              canvas: '#F2F7F4',
+              mint: '#E6F3EC',
+              lime: '#E5F8C8',
+              logoLime: '#EBFAC8',
+              logoLeaf: '#65B741',
+              primary: '#2E604A',
+              dark: '#1D4232',
+              tealCard: '#3B6E57',
+              charcoal: '#1A2420',
+              slate: '#687770',
+              border: '#DCE9E2'
+            }
+          },
+          boxShadow: {
+            'soft': '0 14px 34px -10px rgba(46, 96, 74, 0.12)',
+            'card': '0 6px 24px -6px rgba(26, 36, 32, 0.06)'
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #F2F7F4;
+      color: #1A2420;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .bg-produce-split {
+      background-image:
+        linear-gradient(165deg, rgba(22, 43, 32, 0.58) 0%, rgba(35, 65, 48, 0.35) 50%, rgba(20, 42, 31, 0.84) 100%),
+        url('https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=1400&q=85');
+      background-size: cover;
+      background-position: center;
+    }
+    button:not(:disabled) {
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    button:not(:disabled):hover {
+      transform: translateY(-1.5px);
+      box-shadow: 0 8px 20px -6px rgba(46, 96, 74, 0.22);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-fresh-primary selection:text-white">
+
+  <!-- VIEW 1: LOGIN AKUN -->
+  <section id="view-login" class="min-h-screen lg:h-screen lg:overflow-hidden p-3 sm:p-4 lg:p-5 flex items-center justify-center">
+    <div class="max-w-7xl w-full lg:h-full grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-stretch">
+      
+      <!-- Left Produce Banner (5 cols) -->
+      <div class="lg:col-span-5 lg:h-full rounded-[28px] bg-produce-split p-6 sm:p-8 text-white flex flex-col justify-between min-h-[280px] shadow-soft">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-full overflow-hidden">
+              <img
+              src="Assets/Logo FreshPOS.png"
+              alt="Logo FreshPOS"
+              onerror="this.onerror=null; this.src='../Assets/Logo FreshPOS.png';"
+              class="w-full h-full object-cover"
+            >
+            </div>
+            <span class="text-xl font-extrabold tracking-tight text-white">FreshPOS</span>
+          </div>
+          <a href="beranda.html" class="px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md transition">
+            ← Beranda
+          </a>
+        </div>
+
+        <div class="space-y-3 my-auto py-4">
+          <span class="inline-block bg-black/30 backdrop-blur-md text-fresh-lime text-[10px] font-extrabold uppercase tracking-wider px-3.5 py-1.5 rounded-full border border-white/15">
+            Akses Terpadu • Kasir & Owner
+          </span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold leading-tight">
+            Kelola toko.<br>Layani lebih baik.
+          </h2>
+          <p class="text-xs text-white/85 leading-relaxed max-w-sm">
+            Pilih mode akses Karyawan (Kasir) untuk transaksi harian atau Owner (Admin) untuk manajemen penuh toko & laporan laba.
+          </p>
+        </div>
+
+        <div class="text-[11px] text-white/75 flex items-center justify-between border-t border-white/15 pt-3">
+          <span>FreshPOS Enterprise v2.6</span>
+          <span>Register #01 • Online</span>
+        </div>
+      </div>
+
+      <!-- Right Form Card (7 cols) -->
+      <div class="lg:col-span-7 lg:h-full flex items-center justify-center overflow-y-auto">
+        <div class="bg-white w-full max-w-md rounded-[28px] p-5 sm:p-6 border border-fresh-border shadow-card space-y-3 my-auto">
+          <div class="flex items-start justify-between">
+            <div>
+              <h1 class="text-xl font-extrabold text-fresh-charcoal">Login akun</h1>
+              <p class="text-[11px] text-fresh-slate">Pilih peran akses, lalu masukkan PIN Anda.</p>
+            </div>
+            <span id="loginBadgeMode" class="bg-fresh-lime text-fresh-primary text-[11px] font-extrabold px-3 py-1 rounded-full">
+              Register #01
+            </span>
+          </div>
+
+          <!-- Role Switcher -->
+          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-fresh-mint border border-fresh-border">
+            <button type="button" id="loginTabKaryawan" onclick="setLoginRole('karyawan')" class="py-2 px-3 rounded-xl text-xs font-extrabold transition flex items-center justify-center space-x-1.5 bg-fresh-primary text-white shadow-xs">
+              <i class="ph-bold ph-cash-register text-sm"></i>
+              <span>Karyawan / Kasir</span>
+            </button>
+            <button type="button" id="loginTabOwner" onclick="setLoginRole('owner')" class="py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center space-x-1.5 text-fresh-slate hover:text-fresh-primary">
+              <i class="ph-bold ph-crown text-sm"></i>
+              <span>Owner / Admin</span>
+            </button>
+          </div>
+
+          <!-- Inline Validation Error Alert Box -->
+          <div id="loginErrorAlert" class="hidden rounded-2xl p-2.5 bg-red-50 border border-red-200 text-red-700 text-[11px] items-start space-x-2">
+            <i class="ph-fill ph-warning-octagon text-base text-red-600 shrink-0 mt-0.5"></i>
+            <div class="flex-1">
+              <p class="font-extrabold text-red-800">Gagal Masuk — Data Tidak Sesuai!</p>
+              <p id="loginErrorAlertMsg" class="text-[11px] text-red-600 leading-snug"></p>
+            </div>
+            <button type="button" onclick="hideLoginError()" class="text-red-400 hover:text-red-700">
+              <i class="ph-bold ph-x text-xs"></i>
+            </button>
+          </div>
+
+          <!-- Name & Phone Inputs (Manual Input Required) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-fresh-charcoal mb-1">Nama lengkap</label>
+              <input
+                type="text"
+                id="loginEmployeeName"
+                value=""
+                oninput="hideLoginError()"
+                placeholder="Ketik nama lengkap..."
+                autocomplete="off"
+                class="w-full px-3.5 py-2 rounded-xl bg-fresh-mint border border-fresh-border text-xs font-bold text-fresh-charcoal placeholder:font-normal placeholder:text-fresh-slate focus:outline-none focus:border-fresh-primary"
+              >
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-fresh-charcoal mb-1">Nomor HP / ID</label>
+              <input
+                type="text"
+                id="loginEmployeePhone"
+                value=""
+                oninput="hideLoginError()"
+                placeholder="Contoh: 0812-3456-7821"
+                autocomplete="off"
+                class="w-full px-3.5 py-2 rounded-xl bg-fresh-mint border border-fresh-border text-xs font-bold text-fresh-charcoal placeholder:font-normal placeholder:text-fresh-slate focus:outline-none focus:border-fresh-primary"
+              >
+            </div>
+          </div>
+
+          <!-- 6-Digit PIN Display -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-fresh-charcoal text-[11px]">Masukkan PIN untuk masuk</span>
+              <span id="pinCounterText" class="font-bold text-fresh-primary text-[11px]">0 / 6 digit</span>
+            </div>
+            <div class="grid grid-cols-6 gap-2" id="pinIndicators"></div>
+          </div>
+
+          <!-- Numeric Keypad -->
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="pressPinKey('1')" class="py-2 rounded-xl bg-fresh-mint hover:bg-fresh-lime text-fresh-charcoal font-extrabold text-sm transition">1</button>
+            <button type="button" onclick="pressPinKey('2')" class="py-2 rounded-xl bg-fresh-mint hover:bg-fresh-lime text-fresh-charcoal font-extrabold text-sm transition">2</button>
+            <button type="button" onclick="pressPinKey('3')" class="py-2 rounded-xl bg-fresh-mint hover:bg-fresh-lime text-fresh-charcoal font-extrabold text-sm transition">3</button>
+            <button type="button" onclick="pressPinKey('4')" class="py-2 rounded-xl bg-fresh-mint hover:bg-fresh-lime text-fresh-charcoal font-extrabold text-sm transition">4</button>
+            <button type="button" onclick="pressPinKey('5')" class="py-2 rounded-xl bg-fresh-mint hover:bg-fresh-lime text-fresh-charcoal font-extrabold text-sm transition">5</button>
+            <button type="button" onclick="pressPinKey('6')" class="py-2 rounded-xl bg-fresh-mint hover:bg-fresh-lime text-fresh-charcoal font-extrabold text-sm transition">6</button>
+            <button type="button" onclick="pressPinKey('7')" class="py-2 rounded-xl bg-fresh-mint hover:bg-fresh-lime text-fresh-charcoal font-extrabold text-sm transition">7</button>
+            <button type="button" onclick="pressPinKey('8')" class="py-2 rounded-xl bg-fresh-mint hover:bg-fresh-lime text-fresh-charcoal font-extrabold text-sm transition">8</button>
+            <button type="button" onclick="pressPinKey('9')" class="py-2 rounded-xl bg-fresh-mint hover:bg-fresh-lime text-fresh-charcoal font-extrabold text-sm transition">9</button>
+            <button type="button" onclick="clearPin()" class="py-2 rounded-xl bg-fresh-mint hover:bg-red-100 text-fresh-charcoal font-extrabold text-xs transition">C</button>
+            <button type="button" onclick="pressPinKey('0')" class="py-2 rounded-xl bg-fresh-mint hover:bg-fresh-lime text-fresh-charcoal font-extrabold text-sm transition">0</button>
+            <button type="button" onclick="backspacePin()" class="py-2 rounded-xl bg-fresh-mint hover:bg-fresh-lime text-fresh-charcoal font-extrabold text-sm flex items-center justify-center transition">
+              <i class="ph-bold ph-backspace"></i>
+            </button>
+          </div>
+
+          <button type="button" onclick="verifyAndLogin()" class="w-full bg-fresh-primary hover:bg-fresh-dark text-white font-bold text-xs py-3 rounded-full flex items-center justify-center space-x-2 transition shadow-md">
+            <span>Verifikasi & masuk</span>
+            <i class="ph-bold ph-arrow-right"></i>
+          </button>
+
+          <p class="text-[10px] text-center text-fresh-slate">
+            Butuh bantuan? Hubungi owner untuk akses akun.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: PERSIAPAN MULAI SHIFT -->
+  <section id="view-shift" class="min-h-screen lg:h-screen lg:overflow-hidden hidden p-3 sm:p-4 lg:p-5 items-center justify-center">
+    <div class="max-w-7xl w-full lg:h-full grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-stretch">
+      <div class="lg:col-span-5 lg:h-full rounded-[28px] bg-produce-split p-6 sm:p-8 text-white flex flex-col justify-between min-h-[280px] shadow-soft">
+        <div class="flex items-center justify-between">
+          <span class="text-xl font-extrabold tracking-tight text-white">FreshPOS</span>
+          <button onclick="backToLoginView()" class="px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md transition">
+            ← Kembali
+          </button>
+        </div>
+        <div class="space-y-3 my-auto py-4">
+          <h2 class="text-3xl sm:text-4xl font-extrabold leading-tight">Mulai shift<br>dengan rapi.</h2>
+          <p class="text-xs text-white/85 leading-relaxed max-w-sm">
+            Periksa modal awal laci kas, perangkat printer thermal, dan kesiapan stok sebelum membuka register.
+          </p>
+        </div>
+        <div class="text-[11px] text-white/75 flex items-center justify-between border-t border-white/15 pt-3">
+          <span>Shift Pagi • 07:00 – 15:00 WIB</span>
+          <span>Register #01</span>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 lg:h-full flex items-center justify-center overflow-y-auto">
+        <div class="bg-white w-full max-w-md rounded-[28px] p-6 sm:p-7 border border-fresh-border shadow-card space-y-5 my-auto">
+          <div class="flex items-start justify-between">
+            <div>
+              <h1 class="text-xl font-extrabold text-fresh-charcoal">Persiapan buka kasir</h1>
+              <p class="text-xs text-fresh-slate">Pastikan detail kasir dan modal laci sudah sesuai.</p>
+            </div>
+            <span class="bg-fresh-lime text-fresh-primary text-xs font-extrabold px-3.5 py-1.5 rounded-full">Siap Buka</span>
+          </div>
+
+          <div class="bg-fresh-mint rounded-2xl p-4 space-y-2.5 text-xs border border-fresh-border">
+            <div class="flex items-center justify-between">
+              <span class="text-fresh-slate">Kasir bertugas</span>
+              <span id="shiftCardName" class="font-extrabold text-fresh-charcoal">Bianca Aurelia S.</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-fresh-slate">Nomor HP / ID</span>
+              <span id="shiftCardPhone" class="font-bold text-fresh-charcoal">0812-3456-7821</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-fresh-slate">Jadwal shift</span>
+              <span class="font-bold text-fresh-primary">Shift Pagi (Register #01)</span>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-fresh-charcoal mb-1.5">Modal kas awal di laci (Rp)</label>
+            <input type="text" value="Rp500.000" readonly class="w-full px-4 py-3 rounded-2xl bg-fresh-mint border border-fresh-border text-xs font-extrabold text-fresh-primary">
+          </div>
+
+          <a href="kasir.html" class="w-full bg-fresh-primary hover:bg-fresh-dark text-white font-bold text-xs py-3.5 rounded-full flex items-center justify-center space-x-2 transition shadow-md cursor-pointer">
+            <span>Buka Register & Mulai Kasir</span>
+            <i class="ph-bold ph-arrow-right"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    let currentRole = 'karyawan';
+    let currentPin = '';
+
+    const REGISTERED_ACCOUNTS = [
+      { name: 'Bianca Aurelia S.', phone: '0812-3456-7821', pin: '123456', role: 'karyawan' },
+      { name: 'Dimas Anggara', phone: '0813-9876-5412', pin: '112233', role: 'karyawan' },
+      { name: 'Nadia Putri', phone: '0857-2211-9088', pin: '654321', role: 'karyawan' },
+      { name: 'Hendra Wijaya', phone: '0811-3344-5566', pin: '888888', role: 'owner' }
+    ];
+
+    function setLoginRole(role) {
+      currentRole = role;
+      const tabK = document.getElementById('loginTabKaryawan');
+      const tabO = document.getElementById('loginTabOwner');
+      const badge = document.getElementById('loginBadgeMode');
+
+      if (role === 'karyawan') {
+        tabK.className = 'py-2 px-3 rounded-xl text-xs font-extrabold transition flex items-center justify-center space-x-1.5 bg-fresh-primary text-white shadow-xs';
+        tabO.className = 'py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center space-x-1.5 text-fresh-slate hover:text-fresh-primary';
+        badge.textContent = 'Register #01';
+      } else {
+        tabO.className = 'py-2 px-3 rounded-xl text-xs font-extrabold transition flex items-center justify-center space-x-1.5 bg-fresh-primary text-white shadow-xs';
+        tabK.className = 'py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center space-x-1.5 text-fresh-slate hover:text-fresh-primary';
+        badge.textContent = 'Akses Owner';
+      }
+      clearPin();
+      hideLoginError();
+    }
+
+    function hideLoginError() {
+      const box = document.getElementById('loginErrorAlert');
+      if (box) {
+        box.classList.add('hidden');
+        box.classList.remove('flex');
+      }
+    }
+
+    function showLoginError(msg) {
+      const box = document.getElementById('loginErrorAlert');
+      const txt = document.getElementById('loginErrorAlertMsg');
+      if (box && txt) {
+        txt.textContent = msg;
+        box.classList.remove('hidden');
+        box.classList.add('flex');
+      }
+    }
+
+    function renderPinIndicators() {
+      const box = document.getElementById('pinIndicators');
+      const counter = document.getElementById('pinCounterText');
+      counter.textContent = `${currentPin.length} / 6 digit`;
+      box.innerHTML = '';
+      for (let i = 0; i < 6; i++) {
+        const isFilled = i < currentPin.length;
+        box.innerHTML += `
+          <div class="h-10 rounded-xl border-2 flex items-center justify-center font-extrabold text-base transition-all ${
+            isFilled ? 'bg-fresh-primary border-fresh-primary text-white shadow-xs' : 'bg-fresh-mint border-fresh-border text-fresh-slate'
+          }">${isFilled ? '•' : ''}</div>
+        `;
+      }
+    }
+
+    function pressPinKey(digit) {
+      if (currentPin.length < 6) {
+        currentPin += digit;
+        renderPinIndicators();
+        hideLoginError();
+      }
+    }
+
+    function clearPin() {
+      currentPin = '';
+      renderPinIndicators();
+    }
+
+    function backspacePin() {
+      currentPin = currentPin.slice(0, -1);
+      renderPinIndicators();
+    }
+
+    function verifyAndLogin() {
+      const name = (document.getElementById('loginEmployeeName').value || '').trim();
+      const phone = (document.getElementById('loginEmployeePhone').value || '').trim();
+
+      if (!name || !phone || currentPin.length !== 6) {
+        showLoginError('Harap lengkapi Nama, Nomor HP, dan 6 digit PIN secara manual.');
+        return;
+      }
+
+      const cleanPhone = phone.replace(/\D/g, '');
+      const user = REGISTERED_ACCOUNTS.find(a =>
+        a.name.toLowerCase() === name.toLowerCase() &&
+        a.phone.replace(/\D/g, '') === cleanPhone &&
+        a.pin === currentPin &&
+        a.role === currentRole
+      );
+
+      if (!user) {
+        showLoginError('Nama, Nomor HP, atau PIN yang Anda masukkan tidak sesuai!');
+        return;
+      }
+
+      if (user.role === 'owner') {
+        window.location.href = 'owner.html';
+      } else {
+        document.getElementById('shiftCardName').textContent = user.name;
+        document.getElementById('shiftCardPhone').textContent = user.phone;
+        document.getElementById('view-login').classList.add('hidden');
+        document.getElementById('view-login').classList.remove('flex');
+        document.getElementById('view-shift').classList.remove('hidden');
+        document.getElementById('view-shift').classList.add('flex');
+      }
+    }
+
+    function backToLoginView() {
+      document.getElementById('view-shift').classList.add('hidden');
+      document.getElementById('view-shift').classList.remove('flex');
+      document.getElementById('view-login').classList.remove('hidden');
+      document.getElementById('view-login').classList.add('flex');
+    }
+
+    window.onload = function() {
+      renderPinIndicators();
+    };
+  </script>
+</body>
+</html>

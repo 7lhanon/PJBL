@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FreshPOS — Produk & Persediaan Stok</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'] },
+          colors: {
+            fresh: {
+              canvas: '#F2F7F4',
+              mint: '#E6F3EC',
+              lime: '#E5F8C8',
+              logoLime: '#EBFAC8',
+              logoLeaf: '#65B741',
+              primary: '#2E604A',
+              dark: '#1D4232',
+              tealCard: '#3B6E57',
+              charcoal: '#1A2420',
+              slate: '#687770',
+              border: '#DCE9E2'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body { background-color: #F2F7F4; color: #1A2420; font-family: 'Plus Jakarta Sans', sans-serif; }
+  </style>
+</head>
+<body class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col lg:flex-row bg-fresh-canvas antialiased">
+
+  <!-- SIDEBAR -->
+  <aside class="w-full lg:w-60 lg:h-full bg-fresh-primary text-white flex flex-col justify-between p-5 shrink-0">
+    <div class="space-y-7">
+      <a href="beranda.html" class="flex items-center space-x-3 px-1 pt-1">
+        <div class="w-9 h-9 rounded-full overflow-hidden shrink-0">
+          <img
+              src="Assets/Logo FreshPOS.png"
+              alt="Logo FreshPOS"
+              onerror="this.onerror=null; this.src='../Assets/Logo FreshPOS.png';"
+              class="w-full h-full object-cover"
+            >
+        </div>
+        <span class="text-lg font-extrabold tracking-tight text-white">FreshPOS</span>
+      </a>
+
+      <div class="space-y-1.5">
+        <p class="text-[10px] font-bold uppercase tracking-widest text-white/60 px-3 mb-2">WORKSPACE KASIR</p>
+        <nav class="space-y-1 text-xs">
+          <a href="kasir.html" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-white/75 hover:bg-white/10">
+            <div class="flex items-center space-x-3"><span class="text-white/50 font-bold text-[11px]">01</span><span>Kasir</span></div>
+          </a>
+          <a href="produk-stok.html" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl bg-white/15 text-white font-extrabold">
+            <div class="flex items-center space-x-3"><span class="text-white/70 font-bold text-[11px]">02</span><span>Produk & stok</span></div>
+            <span id="sidebarProdBadge" class="min-w-[26px] h-6 px-2 rounded-full bg-fresh-lime text-fresh-primary text-[10px] font-extrabold inline-flex items-center justify-center">50</span>
+          </a>
+          <a href="laporan-penjualan.html" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-white/75 hover:bg-white/10">
+            <div class="flex items-center space-x-3"><span class="text-white/50 font-bold text-[11px]">03</span><span>Laporan penjualan</span></div>
+            <span class="min-w-[26px] h-6 px-2 rounded-full bg-fresh-lime text-fresh-primary text-[10px] font-extrabold inline-flex items-center justify-center">2</span>
+          </a>
+          <a href="kendala-tutup-register.html" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-white/75 hover:bg-white/10">
+            <div class="flex items-center space-x-3"><span class="text-white/50 font-bold text-[11px]">04</span><span>Kendala produk</span></div>
+            <span class="min-w-[26px] h-6 px-2 rounded-full bg-fresh-lime text-fresh-primary text-[10px] font-extrabold inline-flex items-center justify-center">2</span>
+          </a>
+        </nav>
+      </div>
+    </div>
+
+    <div class="space-y-3 pt-4">
+      <div class="bg-fresh-tealCard rounded-2xl p-3.5">
+        <span class="text-[10px] font-extrabold uppercase tracking-wider text-fresh-lime">REGISTER #01</span>
+        <p class="text-xs font-bold text-white mt-0.5">Shift pagi · Aktif</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- RIGHT AREA (Full-width Table without Restock Form or Quick Actions) -->
+  <div class="flex-1 lg:h-full flex flex-col min-w-0 overflow-hidden">
+    <header class="bg-white border-b border-fresh-border px-6 md:px-8 py-4 flex items-center justify-between shrink-0">
+      <div>
+        <p class="text-[11px] text-fresh-slate font-medium">FreshPOS / Operasional</p>
+        <h1 class="text-2xl font-extrabold text-fresh-charcoal tracking-tight">Produk & stok</h1>
+      </div>
+      <div class="text-right">
+        <p class="text-xs font-extrabold text-fresh-charcoal">Bianca Aurelia S.</p>
+        <p class="text-[11px] font-medium text-fresh-primary mt-0.5">Online • Kasir / Register 01</p>
+      </div>
+    </header>
+
+    <div class="flex-1 lg:overflow-hidden px-6 md:px-8 py-5 flex flex-col space-y-4">
+      <div class="shrink-0 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+        <div class="flex-1">
+          <input type="text" id="stockSearchInput" oninput="renderStock()" placeholder="Cari nama buah, sayur, atau kode SKU..." class="w-full px-4 py-2.5 rounded-xl bg-white border border-fresh-border text-xs font-medium focus:outline-none focus:border-fresh-primary">
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="setFilter('Semua')" id="f-Semua" class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-fresh-primary text-white">Semua</button>
+          <button onclick="setFilter('Buah')" id="f-Buah" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-white border border-fresh-border">Buah</button>
+          <button onclick="setFilter('Sayur')" id="f-Sayur" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-white border border-fresh-border">Sayur</button>
+        </div>
+      </div>
+
+      <div class="shrink-0 grid grid-cols-2 xl:grid-cols-4 gap-3.5">
+        <div class="bg-white rounded-2xl p-3.5 border border-fresh-border">
+          <span class="text-[11px] font-medium text-fresh-slate">Total Jenis Produk</span>
+          <p id="metricTotalItems" class="text-lg font-extrabold text-fresh-charcoal mt-0.5">50 Produk</p>
+        </div>
+        <div class="bg-white rounded-2xl p-3.5 border border-fresh-border">
+          <span class="text-[11px] font-medium text-fresh-slate">Total Berat Tersedia</span>
+          <p id="metricTotalKg" class="text-lg font-extrabold text-fresh-primary mt-0.5">1.351 kg (1.351.000 g)</p>
+        </div>
+        <div class="bg-white rounded-2xl p-3.5 border border-fresh-border">
+          <span class="text-[11px] font-medium text-fresh-slate">Perlu Restock Segera</span>
+          <p class="text-lg font-extrabold text-amber-600 mt-0.5">0 Produk</p>
+        </div>
+        <div class="bg-white rounded-2xl p-3.5 border border-fresh-border">
+          <span class="text-[11px] font-medium text-fresh-slate">Estimasi Nilai Persediaan</span>
+          <p id="metricTotalAsset" class="text-lg font-extrabold text-fresh-primary mt-0.5">Rp38,4 Jt</p>
+        </div>
+      </div>
+
+      <div class="flex-1 bg-white rounded-[24px] p-5 border border-fresh-border flex flex-col min-h-0 overflow-hidden">
+        <div class="flex-1 overflow-y-auto pr-1">
+          <table class="w-full text-left border-collapse">
+            <thead class="sticky top-0 bg-white z-10">
+              <tr class="border-b border-fresh-border text-[11px] font-extrabold uppercase tracking-wider text-fresh-slate">
+                <th class="pb-3 pr-3">Produk</th>
+                <th class="pb-3 px-3">Kategori</th>
+                <th class="pb-3 px-3">Harga / Kg</th>
+                <th class="pb-3 px-3">Sisa Stok (Kg / Gram)</th>
+                <th class="pb-3 pl-3 text-right">Status</th>
+              </tr>
+            </thead>
+            <tbody id="stockTableBody" class="divide-y divide-fresh-border text-xs"></tbody>
+          </table>
+        </div>
+        <div id="stockPagination" class="shrink-0 pt-3 border-t border-fresh-border flex items-center justify-between"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let stockCategory = 'Semua';
+    let stockPage = 1;
+
+    // 50 Produk Buah & Sayur Lengkap Sesuai Isi Folder Assets/
+    const products = [
+      { id: 'sku-001', name: 'Alpukat', category: 'Buah', price: 38000, stock: 22, min: 10, image: 'Assets/alpukat.jpg', fallback: 'https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-002', name: 'Anggur Muscat', category: 'Buah', price: 78000, stock: 16, min: 6, image: 'Assets/anggur muscat.jpg', fallback: 'https://images.unsplash.com/photo-1596363505729-4190a9506133?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-003', name: 'Anggur', category: 'Buah', price: 62000, stock: 19, min: 8, image: 'Assets/anggur.jpg', fallback: 'https://images.unsplash.com/photo-1537640538966-79f369143f8f?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-004', name: 'Apel Hijau', category: 'Buah', price: 38000, stock: 34, min: 12, image: 'Assets/apel hijau.jpg', fallback: 'https://images.unsplash.com/photo-1567306226416-28f0efdc88ce?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-005', name: 'Apel Merah', category: 'Buah', price: 35000, stock: 42, min: 15, image: 'Assets/apel merah.jpg', fallback: 'https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-006', name: 'Blueberi', category: 'Buah', price: 85000, stock: 14, min: 5, image: 'Assets/blueberi.jpg', fallback: 'https://images.unsplash.com/photo-1498557850523-fd3d118b962e?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-007', name: 'Buah Naga', category: 'Buah', price: 24000, stock: 38, min: 12, image: 'Assets/buah naga.jpg', fallback: 'https://images.unsplash.com/photo-1527325678964-54921661f888?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-008', name: 'Ceri', category: 'Buah', price: 82000, stock: 15, min: 5, image: 'Assets/ceri.jpg', fallback: 'https://images.unsplash.com/photo-1528821128474-27f963b062bf?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-009', name: 'Jambu Air', category: 'Buah', price: 22000, stock: 35, min: 10, image: 'Assets/jambu air.jpg', fallback: 'https://images.unsplash.com/photo-1589135233689-d56d11f71a47?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-010', name: 'Jeruk Nipis', category: 'Buah', price: 18000, stock: 30, min: 10, image: 'Assets/jeruk nipis.jpg', fallback: 'https://images.unsplash.com/photo-1590502593747-42a996133562?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-011', name: 'Jeruk', category: 'Buah', price: 25000, stock: 45, min: 15, image: 'Assets/jeruk.jpg', fallback: 'https://images.unsplash.com/photo-1547514701-42782101795e?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-012', name: 'Kesemek Merah', category: 'Buah', price: 32000, stock: 20, min: 8, image: 'Assets/kesemek merah.jpg', fallback: 'https://images.unsplash.com/photo-1604152135912-04a022e23696?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-013', name: 'Lemon', category: 'Buah', price: 30000, stock: 28, min: 10, image: 'Assets/lemon.jpg', fallback: 'https://images.unsplash.com/photo-1587496679742-bad502958fbe?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-014', name: 'Mangga', category: 'Buah', price: 28000, stock: 40, min: 15, image: 'Assets/mangga.jpg', fallback: 'https://images.unsplash.com/photo-1553279768-865429fa0078?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-015', name: 'Manggis', category: 'Buah', price: 34000, stock: 26, min: 10, image: 'Assets/manggis.jpg', fallback: 'https://images.unsplash.com/photo-1571575179703-4bde4ee969e6?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-016', name: 'Nanas', category: 'Buah', price: 19000, stock: 32, min: 10, image: 'Assets/nanas.jpg', fallback: 'https://images.unsplash.com/photo-1550258987-190a2d41a8ba?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-017', name: 'Persik', category: 'Buah', price: 40000, stock: 25, min: 10, image: 'Assets/persik.jpg', fallback: 'https://images.unsplash.com/photo-1629828874514-c1e5103f2150?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-018', name: 'Pir', category: 'Buah', price: 32000, stock: 24, min: 10, image: 'Assets/pir.jpg', fallback: 'https://images.unsplash.com/photo-1615484477778-ca3b77940c25?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-019', name: 'Pisang', category: 'Buah', price: 18000, stock: 50, min: 20, image: 'Assets/pisang.jpg', fallback: 'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-020', name: 'Plum', category: 'Buah', price: 48000, stock: 20, min: 8, image: 'Assets/plum.jpg', fallback: 'https://images.unsplash.com/photo-1568702846914-96b305d2aaeb?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-021', name: 'Rambutan', category: 'Buah', price: 20000, stock: 36, min: 12, image: 'Assets/rambutan.jpg', fallback: 'https://images.unsplash.com/photo-1589135233689-d56d11f71a47?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-022', name: 'Rasberi', category: 'Buah', price: 65000, stock: 18, min: 8, image: 'Assets/rasberi.jpg', fallback: 'https://images.unsplash.com/photo-1577069808021-5a676c8c5040?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-023', name: 'Semangka', category: 'Buah', price: 14000, stock: 55, min: 20, image: 'Assets/semangka.jpg', fallback: 'https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-024', name: 'Sirsak', category: 'Buah', price: 24000, stock: 22, min: 8, image: 'Assets/sirsak.jpg', fallback: 'https://images.unsplash.com/photo-1585059895524-72359e06133a?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-025', name: 'Stroberi', category: 'Buah', price: 45000, stock: 30, min: 10, image: 'Assets/stroberi.jpg', fallback: 'https://images.unsplash.com/photo-1464965911861-746a04b4bca6?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-026', name: 'Bawang Bombay', category: 'Sayur', price: 28000, stock: 30, min: 10, image: 'Assets/bawang bombay.jpg', fallback: 'https://images.unsplash.com/photo-1508747703725-719777637510?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-027', name: 'Bawang Merah', category: 'Sayur', price: 36000, stock: 32, min: 10, image: 'Assets/bawang merah.jpg', fallback: 'https://images.unsplash.com/photo-1618512496248-a07fe83aa8cb?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-028', name: 'Bayam', category: 'Sayur', price: 12000, stock: 20, min: 8, image: 'Assets/bayam.jpg', fallback: 'https://images.unsplash.com/photo-1576045057995-568f588f82fb?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-029', name: 'Bit', category: 'Sayur', price: 26000, stock: 18, min: 6, image: 'Assets/bit.jpg', fallback: 'https://images.unsplash.com/photo-1593105544559-ecb03bf76f82?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-030', name: 'Brokoli', category: 'Sayur', price: 34000, stock: 15, min: 6, image: 'Assets/brokoli.jpg', fallback: 'https://images.unsplash.com/photo-1459411621453-7b03977f4bfc?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-031', name: 'Buncis', category: 'Sayur', price: 20000, stock: 22, min: 8, image: 'Assets/buncis.jpg', fallback: 'https://images.unsplash.com/photo-1567375698348-5d9d5ae99de0?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-032', name: 'Cabai Rawit', category: 'Sayur', price: 55000, stock: 18, min: 6, image: 'Assets/cabai rawit.jpg', fallback: 'https://images.unsplash.com/photo-1588252303782-cb80119abd6d?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-033', name: 'Edamame', category: 'Sayur', price: 28000, stock: 24, min: 8, image: 'Assets/edamame.jpg', fallback: 'https://images.unsplash.com/photo-1564894809611-1742fc40ed80?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-034', name: 'Jagung', category: 'Sayur', price: 14000, stock: 28, min: 10, image: 'Assets/jagung.jpg', fallback: 'https://images.unsplash.com/photo-1551754655-cd27e38d2076?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-035', name: 'Kangkung', category: 'Sayur', price: 10000, stock: 25, min: 10, image: 'Assets/kangkung.jpg', fallback: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-036', name: 'Kentang', category: 'Sayur', price: 22000, stock: 40, min: 15, image: 'Assets/kentang.jpg', fallback: 'https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-037', name: 'Kol Merah', category: 'Sayur', price: 24000, stock: 16, min: 6, image: 'Assets/kol merah.jpg', fallback: 'https://images.unsplash.com/photo-1594282486552-05b4d80fbb9f?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-038', name: 'Labu', category: 'Sayur', price: 18000, stock: 24, min: 8, image: 'Assets/labu.jpg', fallback: 'https://images.unsplash.com/photo-1570586437263-ab629fccc818?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-039', name: 'Paprika Kuning', category: 'Sayur', price: 52000, stock: 14, min: 5, image: 'Assets/paprika kuning.jpg', fallback: 'https://images.unsplash.com/photo-1563565375-f3fdfdbefa83?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-040', name: 'Paprika Merah', category: 'Sayur', price: 54000, stock: 15, min: 5, image: 'Assets/paprika merah.jpg', fallback: 'https://images.unsplash.com/photo-1563565375-f3fdfdbefa83?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-041', name: 'Sawi', category: 'Sayur', price: 12000, stock: 26, min: 10, image: 'Assets/sawi.jpg', fallback: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-042', name: 'Selada', category: 'Sayur', price: 15000, stock: 18, min: 6, image: 'Assets/selada.jpg', fallback: 'https://images.unsplash.com/photo-1556801712-76c8eb07bbc9?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-043', name: 'Terong', category: 'Sayur', price: 16000, stock: 25, min: 8, image: 'Assets/terong.jpg', fallback: 'https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-044', name: 'Timun', category: 'Sayur', price: 12000, stock: 34, min: 10, image: 'Assets/timun.jpg', fallback: 'https://images.unsplash.com/photo-1449300079323-02e209d9d3a6?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-045', name: 'Tomat Ceri', category: 'Sayur', price: 22000, stock: 26, min: 8, image: 'Assets/tomat ceri.jpg', fallback: 'https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-046', name: 'Tomat', category: 'Sayur', price: 16000, stock: 35, min: 10, image: 'Assets/tomat.jpg', fallback: 'https://images.unsplash.com/photo-1546094096-0df4bcaaa337?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-047', name: 'Ubi Jalar', category: 'Sayur', price: 15000, stock: 38, min: 12, image: 'Assets/ubi jalar.jpg', fallback: 'https://images.unsplash.com/photo-1596097635121-14b63b7a0c19?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-048', name: 'Ubi Ungu', category: 'Sayur', price: 18000, stock: 30, min: 10, image: 'Assets/ubi ungu.jpg', fallback: 'https://images.unsplash.com/photo-1596097635121-14b63b7a0c19?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-049', name: 'Wortel', category: 'Sayur', price: 16000, stock: 35, min: 12, image: 'Assets/wortel.jpg', fallback: 'https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?auto=format&fit=crop&w=300&q=80' },
+      { id: 'sku-050', name: 'Melon', category: 'Buah', price: 26000, stock: 30, min: 10, image: 'Assets/melon.jpg', fallback: 'https://images.unsplash.com/photo-1571575179703-4bde4ee969e6?auto=format&fit=crop&w=300&q=80' }
+    ];
+
+    function handleAssetError(imgEl, assetPath, fallbackUrl) {
+      if (!imgEl.dataset.triedParent) {
+        imgEl.dataset.triedParent = 'true';
+        imgEl.src = '../' + assetPath;
+      } else {
+        imgEl.onerror = null;
+        imgEl.src = fallbackUrl;
+      }
+    }
+
+    function setFilter(c) {
+      stockCategory = c;
+      stockPage = 1;
+      ['Semua', 'Buah', 'Sayur'].forEach(item => {
+        document.getElementById(`f-${item}`).className = item === c
+          ? 'px-4 py-2.5 rounded-xl text-xs font-extrabold bg-fresh-primary text-white'
+          : 'px-4 py-2.5 rounded-xl text-xs font-bold bg-white border border-fresh-border';
+      });
+      renderStock();
+    }
+
+    function renderStock() {
+      const search = (document.getElementById('stockSearchInput').value || '').toLowerCase();
+      const filtered = products.filter(p => (stockCategory === 'Semua' || p.category === stockCategory) && p.name.toLowerCase().includes(search));
+
+      const PER_PAGE = 15;
+      const totalPages = Math.ceil(filtered.length / PER_PAGE) || 1;
+      const start = (stockPage - 1) * PER_PAGE;
+      const paginated = filtered.slice(start, start + PER_PAGE);
+
+      document.getElementById('stockTableBody').innerHTML = paginated.map(p => `
+        <tr class="hover:bg-fresh-mint/40">
+          <td class="py-2.5 pr-3">
+            <div class="flex items-center space-x-2.5">
+              <img src="${p.image}" alt="${p.name}" onerror="handleAssetError(this, '${p.image}', '${p.fallback}')" class="w-8 h-8 rounded-lg object-cover bg-fresh-mint shrink-0">
+              <div>
+                <p class="font-extrabold text-fresh-charcoal">${p.name}</p>
+                <p class="text-[10px] text-fresh-slate">${p.id.toUpperCase()}</p>
+              </div>
+            </div>
+          </td>
+          <td class="py-2.5 px-3"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${p.category === 'Buah' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${p.category}</span></td>
+          <td class="py-2.5 px-3 font-extrabold text-fresh-primary">Rp${p.price.toLocaleString('id-ID')}</td>
+          <td class="py-2.5 px-3 font-bold">${p.stock} kg <span class="text-[10px] text-fresh-slate">(${(p.stock * 1000).toLocaleString('id-ID')} g)</span></td>
+          <td class="py-2.5 pl-3 text-right"><span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-fresh-lime text-fresh-primary">Stok Cukup</span></td>
+        </tr>
+      `).join('');
+
+      document.getElementById('stockPagination').innerHTML = `
+        <span class="text-xs text-fresh-slate">Menampilkan ${Math.min(filtered.length, start + 1)}–${Math.min(filtered.length, start + paginated.length)} dari ${filtered.length} barang</span>
+        <div class="flex items-center space-x-1.5">
+          <button onclick="stockPage=Math.max(1,stockPage-1);renderStock()" class="px-3 py-1.5 rounded-lg bg-white border border-fresh-border text-xs font-bold">Sebelumnya</button>
+          <span class="px-3 py-1.5 rounded-lg bg-fresh-primary text-white text-xs font-extrabold">${stockPage} / ${totalPages}</span>
+          <button onclick="stockPage=Math.min(${totalPages},stockPage+1);renderStock()" class="px-3 py-1.5 rounded-lg bg-white border border-fresh-border text-xs font-bold">Selanjutnya</button>
+        </div>
+      `;
+    }
+
+    window.onload = renderStock;
+  </script>
+</body>
+</html>

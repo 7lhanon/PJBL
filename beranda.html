@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FreshPOS — Beranda & Informasi Operasional Toko Buah dan Sayur</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Phosphor Icons -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            fresh: {
+              canvas: '#F2F7F4',
+              mint: '#E6F3EC',
+              lime: '#E5F8C8',
+              logoLime: '#EBFAC8',
+              logoLeaf: '#65B741',
+              primary: '#2E604A',
+              dark: '#1D4232',
+              tealCard: '#3B6E57',
+              charcoal: '#1A2420',
+              slate: '#687770',
+              border: '#DCE9E2'
+            }
+          },
+          boxShadow: {
+            'soft': '0 14px 34px -10px rgba(46, 96, 74, 0.12)',
+            'card': '0 6px 24px -6px rgba(26, 36, 32, 0.06)'
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #F2F7F4;
+      color: #1A2420;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .bg-produce-hero {
+      background-image:
+        linear-gradient(100deg, rgba(22, 43, 32, 0.72) 0%, rgba(35, 65, 48, 0.42) 55%, rgba(28, 52, 38, 0.58) 100%),
+        url('https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=1800&q=85');
+      background-size: cover;
+      background-position: center;
+    }
+
+    button:not(:disabled), a.btn-hover-lift {
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    button:not(:disabled):hover, a.btn-hover-lift:hover {
+      transform: translateY(-1.5px);
+      box-shadow: 0 8px 20px -6px rgba(46, 96, 74, 0.22);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-fresh-primary selection:text-white">
+
+  <!-- Toast Notification -->
+  <div id="toastNotification" class="fixed top-5 right-5 z-50 hidden items-center space-x-3 bg-fresh-charcoal text-white px-5 py-3.5 rounded-2xl shadow-xl border border-white/10 transition-all duration-300">
+    <div class="w-8 h-8 rounded-xl bg-fresh-primary flex items-center justify-center text-fresh-lime shrink-0">
+      <i class="ph-bold ph-check text-lg"></i>
+    </div>
+    <div class="text-xs">
+      <p id="toastTitle" class="font-bold">Berhasil</p>
+      <p id="toastMessage" class="text-white/80">Pesan telah dikirim ke panel Owner.</p>
+    </div>
+  </div>
+
+  <!-- Top Navbar -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-fresh-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 h-20 flex items-center justify-between">
+      <!-- Brand Logo -->
+      <a href="beranda.html" class="flex items-center space-x-3 group cursor-pointer">
+        <div class="w-11 h-11 rounded-full overflow-hidden shadow-xs flex items-center justify-center">
+          <img
+              src="Assets/Logo FreshPOS.png"
+              alt="Logo FreshPOS"
+              onerror="this.onerror=null; this.src='../Assets/Logo FreshPOS.png';"
+              class="w-full h-full object-cover"
+            >
+        </div>
+        <span class="text-xl font-extrabold tracking-tight text-fresh-primary">Fresh<span class="text-fresh-logoLeaf">POS</span></span>
+      </a>
+
+      <!-- Center Pill Nav -->
+      <nav class="hidden md:flex items-center bg-fresh-mint p-1.5 rounded-full border border-fresh-border space-x-1">
+        <a href="#beranda-hero" id="landing-nav-beranda" onclick="setActiveLandingNav('beranda')" class="px-5 py-2 rounded-full text-xs font-extrabold bg-white text-fresh-charcoal shadow-2xs transition cursor-pointer">Beranda</a>
+        <a href="#fitur-unggulan" id="landing-nav-fitur" onclick="setActiveLandingNav('fitur')" class="px-5 py-2 rounded-full text-xs font-semibold text-fresh-slate hover:text-fresh-primary hover:bg-white/70 transition cursor-pointer">Fitur</a>
+        <a href="#tentang-freshpos" id="landing-nav-tentang" onclick="setActiveLandingNav('tentang')" class="px-5 py-2 rounded-full text-xs font-semibold text-fresh-slate hover:text-fresh-primary hover:bg-white/70 transition cursor-pointer">Tentang</a>
+        <a href="#hubungi-owner" id="landing-nav-kontak" onclick="setActiveLandingNav('kontak')" class="px-5 py-2 rounded-full text-xs font-semibold text-fresh-slate hover:text-fresh-primary hover:bg-white/70 transition cursor-pointer">Kontak</a>
+      </nav>
+
+      <!-- Right Login Button -->
+      <a href="login.html" class="btn-hover-lift bg-fresh-primary hover:bg-fresh-dark text-white text-xs font-bold px-6 py-3 rounded-full flex items-center space-x-2 transition shadow-sm">
+        <span>Login</span>
+        <i class="ph-bold ph-arrow-right"></i>
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-8 space-y-16">
+    <!-- HERO BANNER -->
+    <div id="beranda-hero" class="scroll-mt-28 relative rounded-[32px] overflow-hidden bg-produce-hero min-h-[460px] md:min-h-[510px] p-8 sm:p-12 md:p-14 flex flex-col justify-between shadow-soft">
+      <div>
+        <span class="inline-flex items-center space-x-2 bg-black/35 backdrop-blur-md text-white text-[11px] font-bold uppercase tracking-wider px-4 py-2 rounded-full border border-white/15">
+          <span class="w-2 h-2 rounded-full bg-fresh-logoLime animate-pulse"></span>
+          <span>Selamat Datang di FreshPOS</span>
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end my-auto pt-8">
+        <div class="lg:col-span-7 space-y-5 text-white">
+          <h1 class="text-4xl sm:text-6xl font-extrabold leading-[1.08] tracking-tight">
+            Welcome<br>Karyawan!
+          </h1>
+          <p class="text-base sm:text-lg font-bold text-white/95">
+            Semangat Selalu Bersama FreshPOS!
+          </p>
+          <p class="text-xs sm:text-sm text-white/85 max-w-md leading-relaxed">
+            Kelola transaksi dan persediaan toko dengan lebih mudah, dari pagi hingga akhir shift.
+          </p>
+          <div class="pt-2">
+            <a href="login.html" class="btn-hover-lift bg-fresh-lime hover:bg-white text-fresh-primary font-extrabold text-xs sm:text-sm px-7 py-4 rounded-full inline-flex items-center space-x-2.5 transition shadow-lg">
+              <span>Login to workspace</span>
+              <i class="ph-bold ph-arrow-right"></i>
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 flex lg:justify-end">
+          <div class="bg-white rounded-3xl p-6 w-full max-w-sm shadow-xl border border-fresh-border space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-fresh-slate">Status Operasional</span>
+              <span class="text-[11px] font-extrabold bg-fresh-lime text-fresh-primary px-3 py-1 rounded-full">+100% Siap</span>
+            </div>
+            <h3 class="text-xl font-extrabold text-fresh-primary">Segar setiap hari.</h3>
+            <p class="text-xs text-fresh-slate">Lebih rapi. Lebih mudah. Lebih efisien.</p>
+            <div class="pt-2 flex items-center space-x-1 overflow-hidden" id="barcodeBars"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FITUR UNGGULAN -->
+    <div id="fitur-unggulan" class="scroll-mt-28 space-y-10 pt-4">
+      <div class="text-center max-w-2xl mx-auto space-y-3">
+        <span class="inline-block bg-fresh-mint text-fresh-primary text-[11px] font-extrabold uppercase tracking-wider px-4 py-1.5 rounded-full">
+          Fitur Unggulan
+        </span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-fresh-charcoal tracking-tight">
+          Dirancang untuk operasional toko buah dan sayur.
+        </h2>
+        <p class="text-xs sm:text-sm text-fresh-slate leading-relaxed">
+          Semua kebutuhan utama kasir, stok segar, laporan, dan pengelolaan toko dirangkum dalam tampilan yang bersih dan mudah dipahami.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="bg-white rounded-3xl p-7 border border-fresh-border shadow-card hover:shadow-soft transition flex flex-col justify-between space-y-5 group">
+          <div class="flex items-center justify-between">
+            <div class="w-12 h-12 rounded-2xl bg-fresh-mint text-fresh-primary group-hover:bg-fresh-primary group-hover:text-fresh-lime transition flex items-center justify-center">
+              <i class="ph-duotone ph-cash-register text-2xl"></i>
+            </div>
+            <span class="text-xs font-extrabold bg-fresh-mint text-fresh-primary px-3 py-1 rounded-full">01</span>
+          </div>
+          <div class="space-y-2">
+            <h3 class="text-base font-extrabold text-fresh-charcoal">Kasir & pembayaran</h3>
+            <p class="text-xs text-fresh-slate leading-relaxed">Memproses pembelian pelanggan dengan mudah, menghitung total belanja dalam gram, menerima pembayaran, dan mencetak struk.</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-7 border border-fresh-border shadow-card hover:shadow-soft transition flex flex-col justify-between space-y-5 group">
+          <div class="flex items-center justify-between">
+            <div class="w-12 h-12 rounded-2xl bg-fresh-mint text-fresh-primary group-hover:bg-fresh-primary group-hover:text-fresh-lime transition flex items-center justify-center">
+              <i class="ph-duotone ph-package text-2xl"></i>
+            </div>
+            <span class="text-xs font-extrabold bg-fresh-mint text-fresh-primary px-3 py-1 rounded-full">02</span>
+          </div>
+          <div class="space-y-2">
+            <h3 class="text-base font-extrabold text-fresh-charcoal">Persediaan barang</h3>
+            <p class="text-xs text-fresh-slate leading-relaxed">Mencatat jumlah buah dan sayur yang tersedia, serta memantau produk segar yang hampir habis secara akurat.</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-7 border border-fresh-border shadow-card hover:shadow-soft transition flex flex-col justify-between space-y-5 group">
+          <div class="flex items-center justify-between">
+            <div class="w-12 h-12 rounded-2xl bg-fresh-mint text-fresh-primary group-hover:bg-fresh-primary group-hover:text-fresh-lime transition flex items-center justify-center">
+              <i class="ph-duotone ph-chart-line-up text-2xl"></i>
+            </div>
+            <span class="text-xs font-extrabold bg-fresh-mint text-fresh-primary px-3 py-1 rounded-full">03</span>
+          </div>
+          <div class="space-y-2">
+            <h3 class="text-base font-extrabold text-fresh-charcoal">Laporan penjualan</h3>
+            <p class="text-xs text-fresh-slate leading-relaxed">Menampilkan hasil penjualan harian, mingguan, atau bulanan untuk membantu pemilik toko mengevaluasi usahanya.</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-7 border border-fresh-border shadow-card hover:shadow-soft transition flex flex-col justify-between space-y-5 group">
+          <div class="flex items-center justify-between">
+            <div class="w-12 h-12 rounded-2xl bg-fresh-mint text-fresh-primary group-hover:bg-fresh-primary group-hover:text-fresh-lime transition flex items-center justify-center">
+              <i class="ph-duotone ph-scales text-2xl"></i>
+            </div>
+            <span class="text-xs font-extrabold bg-fresh-mint text-fresh-primary px-3 py-1 rounded-full">04</span>
+          </div>
+          <div class="space-y-2">
+            <h3 class="text-base font-extrabold text-fresh-charcoal">Penjualan per berat (Gram)</h3>
+            <p class="text-xs text-fresh-slate leading-relaxed">Mendukung pencatatan berat mulai dari satuan gram sehingga cocok untuk buah dan sayur segar.</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-7 border border-fresh-border shadow-card hover:shadow-soft transition flex flex-col justify-between space-y-5 group">
+          <div class="flex items-center justify-between">
+            <div class="w-12 h-12 rounded-2xl bg-fresh-mint text-fresh-primary group-hover:bg-fresh-primary group-hover:text-fresh-lime transition flex items-center justify-center">
+              <i class="ph-duotone ph-seal-check text-2xl"></i>
+            </div>
+            <span class="text-xs font-extrabold bg-fresh-mint text-fresh-primary px-3 py-1 rounded-full">05</span>
+          </div>
+          <div class="space-y-2">
+            <h3 class="text-base font-extrabold text-fresh-charcoal">Kualitas produk</h3>
+            <p class="text-xs text-fresh-slate leading-relaxed">Membantu mencatat kondisi sortir harian seperti produk terlalu matang, memar, atau layu.</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-7 border border-fresh-border shadow-card hover:shadow-soft transition flex flex-col justify-between space-y-5 group">
+          <div class="flex items-center justify-between">
+            <div class="w-12 h-12 rounded-2xl bg-fresh-mint text-fresh-primary group-hover:bg-fresh-primary group-hover:text-fresh-lime transition flex items-center justify-center">
+              <i class="ph-duotone ph-users-three text-2xl"></i>
+            </div>
+            <span class="text-xs font-extrabold bg-fresh-mint text-fresh-primary px-3 py-1 rounded-full">06</span>
+          </div>
+          <div class="space-y-2">
+            <h3 class="text-base font-extrabold text-fresh-charcoal">Manajemen karyawan</h3>
+            <p class="text-xs text-fresh-slate leading-relaxed">Mengatur akun kasir, jadwal shift, dan membatasi akses menggunakan PIN 6 digit sesuai peran karyawan.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TENTANG FRESHPOS & HUBUNGI OWNER -->
+    <div id="tentang-freshpos" class="scroll-mt-28 grid grid-cols-1 lg:grid-cols-12 gap-8 pb-8">
+      <div class="lg:col-span-6 bg-fresh-primary text-white rounded-[32px] p-8 sm:p-10 flex flex-col justify-between space-y-8 shadow-soft">
+        <div class="space-y-5">
+          <span class="inline-block bg-white/15 text-fresh-lime text-[11px] font-extrabold uppercase tracking-wider px-4 py-1.5 rounded-full">
+            Tentang FreshPOS
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold leading-snug">
+            Aplikasi Point of Sale khusus untuk usaha buah dan sayur segar.
+          </h2>
+          <p class="text-xs sm:text-sm text-white/85 leading-relaxed">
+            FreshPOS merupakan aplikasi Point of Sale (POS) yang dirancang khusus untuk mendukung kegiatan operasional toko buah dan sayur.
+          </p>
+          <p class="text-xs sm:text-sm text-white/85 leading-relaxed">
+            Aplikasi ini membantu pemilik usaha dan karyawan dalam mengelola transaksi penjualan, mencatat persediaan barang, memantau pergerakan stok, serta menyusun laporan penjualan secara lebih teratur, cepat, dan akurat.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 pt-2">
+          <div class="bg-fresh-tealCard rounded-2xl p-4 border border-white/10">
+            <p class="text-base sm:text-lg font-extrabold text-fresh-lime">Cepat</p>
+            <p class="text-[11px] text-white/80 mt-0.5">Transaksi kasir</p>
+          </div>
+          <div class="bg-fresh-tealCard rounded-2xl p-4 border border-white/10">
+            <p class="text-base sm:text-lg font-extrabold text-fresh-lime">Akurat</p>
+            <p class="text-[11px] text-white/80 mt-0.5">Stok & berat</p>
+          </div>
+          <div class="bg-fresh-tealCard rounded-2xl p-4 border border-white/10">
+            <p class="text-base sm:text-lg font-extrabold text-fresh-lime">Rapi</p>
+            <p class="text-[11px] text-white/80 mt-0.5">Laporan harian</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="hubungi-owner" class="scroll-mt-28 lg:col-span-6 bg-white rounded-[32px] p-8 sm:p-10 border border-fresh-border shadow-card flex flex-col justify-between space-y-6">
+        <div class="space-y-2">
+          <span class="inline-block bg-fresh-mint text-fresh-primary text-[11px] font-extrabold uppercase tracking-wider px-4 py-1.5 rounded-full">
+            Hubungi Owner
+          </span>
+          <h2 class="text-2xl font-extrabold text-fresh-charcoal">
+            Kirim catatan atau kendala operasional.
+          </h2>
+          <p class="text-xs text-fresh-slate">
+            Gunakan formulir ini untuk menyampaikan kebutuhan toko, stok, atau bantuan akun.
+          </p>
+        </div>
+
+        <form id="contactOwnerForm" onsubmit="handleContactSubmit(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-fresh-charcoal mb-1.5">Nama karyawan</label>
+            <input type="text" id="contactName" required placeholder="Masukkan nama lengkap" class="w-full px-4 py-3.5 rounded-2xl bg-fresh-mint border border-fresh-border text-xs text-fresh-charcoal placeholder:text-fresh-slate focus:outline-none focus:border-fresh-primary">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-fresh-charcoal mb-1.5">Email / Nomor HP</label>
+            <input type="text" id="contactInfo" required placeholder="Masukkan email atau nomor aktif" class="w-full px-4 py-3.5 rounded-2xl bg-fresh-mint border border-fresh-border text-xs text-fresh-charcoal placeholder:text-fresh-slate focus:outline-none focus:border-fresh-primary">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-fresh-charcoal mb-1.5">Pesan untuk owner</label>
+            <textarea id="contactMsg" rows="3" required placeholder="Tulis pesan, laporan singkat, atau kendala..." class="w-full px-4 py-3.5 rounded-2xl bg-fresh-mint border border-fresh-border text-xs text-fresh-charcoal placeholder:text-fresh-slate focus:outline-none focus:border-fresh-primary resize-none"></textarea>
+          </div>
+          <button type="submit" class="w-full bg-fresh-primary hover:bg-fresh-dark text-white font-bold text-xs py-4 rounded-full transition shadow-md">
+            Kirim pesan
+          </button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <footer class="border-t border-fresh-border bg-white/60 py-6 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-fresh-slate gap-2">
+      <p class="font-semibold text-fresh-charcoal">FreshPOS — Point of Sale Toko Buah & Sayur</p>
+      <p>© 2026 FreshPOS Operational Workspace. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    function setActiveLandingNav(navId) {
+      ['beranda', 'fitur', 'tentang', 'kontak'].forEach(id => {
+        const btn = document.getElementById(`landing-nav-${id}`);
+        if (btn) {
+          btn.className = id === navId
+            ? 'px-5 py-2 rounded-full text-xs font-extrabold bg-white text-fresh-charcoal shadow-2xs transition cursor-pointer'
+            : 'px-5 py-2 rounded-full text-xs font-semibold text-fresh-slate hover:text-fresh-primary hover:bg-white/70 transition cursor-pointer';
+        }
+      });
+    }
+
+    function handleContactSubmit(e) {
+      e.preventDefault();
+      const toast = document.getElementById('toastNotification');
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      document.getElementById('contactOwnerForm').reset();
+      setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3000);
+    }
+
+    window.onload = function() {
+      const barcodeBox = document.getElementById('barcodeBars');
+      if (barcodeBox) {
+        barcodeBox.innerHTML = Array.from({ length: 32 }).map((_, i) => `
+          <div class="h-3 rounded-xs bg-fresh-primary ${i % 3 === 0 ? 'w-1' : i % 2 === 0 ? 'w-0.5' : 'w-1.5'} ${i > 24 ? 'opacity-40' : 'opacity-90'}"></div>
+        `).join('');
+      }
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FreshPOS Owner — 04 Karyawan, Shift & Hak Akses PIN</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'] },
+          colors: {
+            fresh: {
+              canvas: '#F2F7F4',
+              mint: '#E6F3EC',
+              lime: '#E5F8C8',
+              logoLime: '#EBFAC8',
+              logoLeaf: '#65B741',
+              primary: '#2E604A',
+              dark: '#1D4232',
+              tealCard: '#3B6E57',
+              charcoal: '#1A2420',
+              slate: '#687770',
+              border: '#DCE9E2'
+            }
+          },
+          boxShadow: {
+            'soft': '0 14px 34px -10px rgba(46, 96, 74, 0.12)',
+            'card': '0 6px 24px -6px rgba(26, 36, 32, 0.06)'
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body { background-color: #F2F7F4; color: #1A2420; font-family: 'Plus Jakarta Sans', sans-serif; }
+  </style>
+</head>
+<body class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col lg:flex-row bg-fresh-canvas antialiased">
+
+  <!-- Toast -->
+  <div id="toastNotification" class="fixed top-5 right-5 z-50 hidden items-center space-x-3 bg-fresh-charcoal text-white px-5 py-3.5 rounded-2xl shadow-xl border border-white/10">
+    <div class="w-8 h-8 rounded-xl bg-fresh-primary flex items-center justify-center text-fresh-lime shrink-0">
+      <i class="ph-bold ph-check text-lg"></i>
+    </div>
+    <div class="text-xs">
+      <p id="toastTitle" class="font-bold">Berhasil</p>
+      <p id="toastMessage" class="text-white/80">Data karyawan berhasil diperbarui.</p>
+    </div>
+  </div>
+
+  <!-- SIDEBAR OWNER -->
+  <aside class="w-full lg:w-64 lg:h-full bg-fresh-primary text-white flex flex-col justify-between p-5 shrink-0 lg:overflow-y-auto">
+    <div class="space-y-6">
+      <div class="flex items-center justify-between px-1 pt-1">
+        <a href="beranda.html" class="flex items-center space-x-2.5">
+          <div class="w-9 h-9 rounded-full overflow-hidden shrink-0">
+            <img
+              src="Assets/Logo FreshPOS.png"
+              alt="Logo FreshPOS"
+              onerror="this.onerror=null; this.src='../Assets/Logo FreshPOS.png';"
+              class="w-full h-full object-cover"
+            >
+          </div>
+          <span class="text-lg font-extrabold tracking-tight text-white">FreshPOS</span>
+        </a>
+        <span class="px-2.5 py-0.5 rounded-full bg-fresh-lime text-fresh-primary font-extrabold text-[10px]">OWNER</span>
+      </div>
+
+      <div class="space-y-1.5">
+        <p class="text-[10px] font-bold uppercase tracking-widest text-white/60 px-3 mb-2">WORKSPACE OWNER</p>
+        <nav class="space-y-1 text-xs">
+          <a href="owner.html" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-white/75 hover:bg-white/10 hover:text-white font-semibold transition">
+            <div class="flex items-center space-x-3"><span class="text-white/50 font-bold text-[11px]">01</span><span>Dashboard & Ringkasan</span></div>
+          </a>
+
+          <a href="owner-laporan.html" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-white/75 hover:bg-white/10 hover:text-white font-semibold transition">
+            <div class="flex items-center space-x-3"><span class="text-white/50 font-bold text-[11px]">02</span><span>Laporan Lengkap</span></div>
+            <span class="min-w-[26px] h-6 px-2 rounded-full bg-fresh-lime text-fresh-primary text-[10px] font-extrabold inline-flex items-center justify-center">2</span>
+          </a>
+
+          <a href="owner-produk.html" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-white/75 hover:bg-white/10 hover:text-white font-semibold transition">
+            <div class="flex items-center space-x-3"><span class="text-white/50 font-bold text-[11px]">03</span><span>Produk & Stok</span></div>
+            <span class="min-w-[26px] h-6 px-2 rounded-full bg-fresh-lime text-fresh-primary text-[10px] font-extrabold inline-flex items-center justify-center">25</span>
+          </a>
+
+          <a href="owner-karyawan.html" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl bg-white/15 text-white font-extrabold transition">
+            <div class="flex items-center space-x-3"><span class="text-white/70 font-bold text-[11px]">04</span><span>Karyawan & Hak Akses</span></div>
+            <span id="ownerNavEmpBadge" class="min-w-[26px] h-6 px-2 rounded-full bg-fresh-lime text-fresh-primary text-[10px] font-extrabold inline-flex items-center justify-center">3</span>
+          </a>
+
+          <a href="owner-promo.html" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-white/75 hover:bg-white/10 hover:text-white font-semibold transition">
+            <div class="flex items-center space-x-3"><span class="text-white/50 font-bold text-[11px]">05</span><span>Promo & Diskon</span></div>
+            <span class="min-w-[26px] h-6 px-2 rounded-full bg-fresh-lime text-fresh-primary text-[10px] font-extrabold inline-flex items-center justify-center">3</span>
+          </a>
+
+          <a href="owner-outlet.html" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-white/75 hover:bg-white/10 hover:text-white font-semibold transition">
+            <div class="flex items-center space-x-3"><span class="text-white/50 font-bold text-[11px]">06</span><span>Outlet & Perangkat</span></div>
+          </a>
+        </nav>
+      </div>
+    </div>
+
+    <div class="space-y-3 pt-4">
+      <div class="bg-fresh-tealCard rounded-2xl p-3.5">
+        <span class="text-[10px] font-extrabold uppercase tracking-wider text-fresh-lime">OWNER ACCESS</span>
+        <p class="text-xs font-bold text-white mt-0.5">Hendra Wijaya</p>
+      </div>
+      <div class="flex items-center justify-between px-2 pt-1 text-xs font-bold text-white/80">
+        <a href="beranda.html" class="hover:text-white">Beranda</a>
+        <a href="login.html" class="hover:text-white">Keluar Akun</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- RIGHT CONTENT -->
+  <div class="flex-1 lg:h-full flex flex-col min-w-0 overflow-hidden">
+    <header class="bg-white border-b border-fresh-border px-6 md:px-8 py-4 flex items-center justify-between shrink-0">
+      <div>
+        <p class="text-[11px] text-fresh-slate font-medium">FreshPOS / Panel Admin & Owner</p>
+        <h1 class="text-2xl font-extrabold text-fresh-charcoal tracking-tight">Karyawan & Hak Akses</h1>
+      </div>
+      <div class="text-right">
+        <p class="text-xs font-extrabold text-fresh-charcoal">Hendra Wijaya</p>
+        <p class="text-[11px] font-medium text-fresh-primary mt-0.5">Online • Owner / Superadmin</p>
+      </div>
+    </header>
+
+    <div class="flex-1 overflow-y-auto px-6 md:px-8 py-6">
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        
+        <!-- LEFT 8 COLS: TABEL KARYAWAN (TANPA BARIS OWNER HENDRA WIJAYA) -->
+        <div class="xl:col-span-8 bg-white rounded-[24px] p-6 border border-fresh-border shadow-card space-y-4">
+          <div>
+            <h3 class="text-lg font-extrabold text-fresh-charcoal">Daftar Karyawan, Shift & Hak Akses PIN</h3>
+            <p class="text-xs text-fresh-slate">Kelola akun kasir dan supervisor yang diizinkan login ke register.</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-fresh-border text-[11px] font-extrabold uppercase tracking-wider text-fresh-slate">
+                  <th class="pb-3 pr-3">Nama & No. HP</th>
+                  <th class="pb-3 px-3">Jabatan & Shift</th>
+                  <th class="pb-3 px-3">PIN Login</th>
+                  <th class="pb-3 px-3">Modul Diizinkan</th>
+                  <th class="pb-3 px-3">Status</th>
+                  <th class="pb-3 pl-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="ownerEmployeeTableBody" class="divide-y divide-fresh-border"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- RIGHT 4 COLS: FORM DAFTARKAN KARYAWAN BARU -->
+        <div class="xl:col-span-4 bg-white rounded-[24px] p-6 border border-fresh-border shadow-card space-y-4">
+          <div>
+            <h3 class="text-base font-extrabold text-fresh-charcoal">Daftarkan Karyawan Baru</h3>
+            <p class="text-xs text-fresh-slate">Buat PIN 6 digit untuk login di halaman depan.</p>
+          </div>
+          <form onsubmit="handleAddEmployee(event)" class="space-y-3 text-xs">
+            <div>
+              <label class="block font-bold text-fresh-charcoal mb-1">Nama Lengkap</label>
+              <input type="text" id="empNewName" required placeholder="Contoh: Raka Pratama" class="w-full px-3.5 py-2.5 rounded-xl bg-fresh-mint border border-fresh-border font-bold">
+            </div>
+            <div>
+              <label class="block font-bold text-fresh-charcoal mb-1">Nomor HP / ID</label>
+              <input type="text" id="empNewPhone" required placeholder="0812-xxxx-xxxx" class="w-full px-3.5 py-2.5 rounded-xl bg-fresh-mint border border-fresh-border font-bold">
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block font-bold text-fresh-charcoal mb-1">Peran</label>
+                <select id="empNewRoleType" class="w-full px-3 py-2.5 rounded-xl bg-fresh-mint border border-fresh-border font-bold">
+                  <option value="Kasir">Karyawan / Kasir</option>
+                  <option value="Supervisor Shift">Supervisor Shift</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-fresh-charcoal mb-1">Jadwal Shift</label>
+                <select id="empNewShift" class="w-full px-3 py-2.5 rounded-xl bg-fresh-mint border border-fresh-border font-bold">
+                  <option value="Shift Pagi">Shift Pagi</option>
+                  <option value="Shift Sore">Shift Sore</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block font-bold text-fresh-charcoal mb-1">PIN Login (6 Digit Angka)</label>
+              <input type="text" id="empNewPin" maxlength="6" pattern="\d{6}" required placeholder="Contoh: 223344" class="w-full px-3.5 py-2.5 rounded-xl bg-fresh-mint border border-fresh-border font-mono font-extrabold text-fresh-primary">
+            </div>
+            <button type="submit" class="w-full py-3 rounded-xl bg-fresh-primary hover:bg-fresh-dark text-white font-extrabold text-xs transition cursor-pointer">
+              + Simpan Akun Karyawan
+            </button>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const employees = [
+      { name: 'Bianca Aurelia S.', phone: '0812-3456-7821', title: 'Kasir Utama', shift: 'Shift Pagi', pin: '123456', modules: ['Kasir & Struk', 'Cek Stok'], active: true },
+      { name: 'Dimas Anggara', phone: '0813-9876-5412', title: 'Kasir Pendukung', shift: 'Shift Sore', pin: '112233', modules: ['Kasir & Struk', 'Cek Stok'], active: true },
+      { name: 'Nadia Putri', phone: '0857-2211-9088', title: 'Supervisor Shift', shift: 'Shift Sore', pin: '654321', modules: ['Kasir & Struk', 'Ubah Stok', 'Laporan Harian'], active: true }
+    ];
+
+    function showToast(title, msg) {
+      const t = document.getElementById('toastNotification');
+      document.getElementById('toastTitle').textContent = title;
+      document.getElementById('toastMessage').textContent = msg;
+      t.classList.remove('hidden');
+      t.classList.add('flex');
+      setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 2500);
+    }
+
+    function renderEmployees() {
+      document.getElementById('ownerNavEmpBadge').textContent = employees.length;
+      document.getElementById('ownerEmployeeTableBody').innerHTML = employees.map((a, idx) => `
+        <tr class="hover:bg-fresh-mint/40 transition">
+          <td class="py-3.5 pr-3 whitespace-nowrap">
+            <p class="font-extrabold text-fresh-charcoal">${a.name}</p>
+            <p class="text-[11px] text-fresh-slate">${a.phone}</p>
+          </td>
+          <td class="py-3.5 px-3 whitespace-nowrap">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-fresh-mint text-fresh-primary">${a.title}</span>
+            <p class="text-[11px] text-fresh-slate mt-1">${a.shift}</p>
+          </td>
+          <td class="py-3.5 px-3 font-mono font-extrabold text-fresh-primary whitespace-nowrap">${a.pin}</td>
+          <td class="py-3.5 px-3">
+            <div class="flex flex-wrap gap-1.5">
+              ${a.modules.map(m => `<span class="px-2.5 py-1 rounded-lg bg-fresh-canvas border border-fresh-border text-[10px] font-bold whitespace-nowrap">${m}</span>`).join('')}
+            </div>
+          </td>
+          <td class="py-3.5 px-3 whitespace-nowrap">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold ${a.active ? 'bg-fresh-lime text-fresh-primary' : 'bg-red-100 text-red-700'}">
+              <span class="w-1.5 h-1.5 rounded-full ${a.active ? 'bg-fresh-primary' : 'bg-red-600'}"></span>
+              <span>${a.active ? 'Aktif' : 'Nonaktif'}</span>
+            </span>
+          </td>
+          <td class="py-3.5 pl-3 text-right whitespace-nowrap">
+            <button onclick="toggleStatus(${idx})" class="px-3 py-1.5 rounded-full bg-fresh-mint hover:bg-fresh-lime text-fresh-primary font-extrabold text-[11px] transition">
+              ${a.active ? 'Nonaktifkan' : 'Aktifkan'}
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function toggleStatus(idx) {
+      employees[idx].active = !employees[idx].active;
+      renderEmployees();
+      showToast('Status Diperbarui', `Akun ${employees[idx].name} kini ${employees[idx].active ? 'Aktif' : 'Nonaktif'}.`);
+    }
+
+    function handleAddEmployee(e) {
+      e.preventDefault();
+      const name = document.getElementById('empNewName').value;
+      const phone = document.getElementById('empNewPhone').value;
+      const title = document.getElementById('empNewRoleType').value;
+      const shift = document.getElementById('empNewShift').value;
+      const pin = document.getElementById('empNewPin').value;
+
+      employees.push({
+        name,
+        phone,
+        title,
+        shift,
+        pin,
+        modules: title === 'Supervisor Shift' ? ['Kasir & Struk', 'Ubah Stok', 'Laporan Harian'] : ['Kasir & Struk', 'Cek Stok'],
+        active: true
+      });
+      renderEmployees();
+      showToast('Karyawan Didaftarkan', `Akun ${name} dengan PIN ${pin} berhasil dibuat.`);
+      document.getElementById('empNewName').value = '';
+      document.getElementById('empNewPhone').value = '';
+      document.getElementById('empNewPin').value = '';
+    }
+
+    window.onload = renderEmployees;
+  </script>
+</body>
+</html>

@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FreshPOS — Pembayaran (Cash, Debit, QRIS) & Cetak Struk</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'] },
+          colors: {
+            fresh: {
+              canvas: '#F2F7F4',
+              mint: '#E6F3EC',
+              lime: '#E5F8C8',
+              logoLime: '#EBFAC8',
+              logoLeaf: '#65B741',
+              primary: '#2E604A',
+              dark: '#1D4232',
+              tealCard: '#3B6E57',
+              charcoal: '#1A2420',
+              slate: '#687770',
+              border: '#DCE9E2'
+            }
+          },
+          boxShadow: {
+            'soft': '0 14px 34px -10px rgba(46, 96, 74, 0.12)',
+            'card': '0 6px 24px -6px rgba(26, 36, 32, 0.06)'
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #F2F7F4;
+      color: #1A2420;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .realistic-debit-card {
+      background: linear-gradient(135deg, #1E3A8A 0%, #1D4ED8 48%, #0F172A 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .emv-gold-chip {
+      background: linear-gradient(135deg, #FDE68A 0%, #F59E0B 50%, #B45309 100%);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+    }
+  </style>
+</head>
+<body class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col lg:flex-row bg-fresh-canvas antialiased">
+
+  <!-- Toast -->
+  <div id="toastNotification" class="fixed top-5 right-5 z-50 hidden items-center space-x-3 bg-fresh-charcoal text-white px-5 py-3.5 rounded-2xl shadow-xl border border-white/10">
+    <div class="w-8 h-8 rounded-xl bg-fresh-primary flex items-center justify-center text-fresh-lime shrink-0">
+      <i class="ph-bold ph-check text-lg"></i>
+    </div>
+    <div class="text-xs">
+      <p id="toastTitle" class="font-bold">Berhasil</p>
+      <p id="toastMessage" class="text-white/80">Struk berhasil dicetak.</p>
+    </div>
+  </div>
+
+  <!-- MODAL ALERT CETAK STRUK THERMAL -->
+  <div id="printReceiptAlertModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 backdrop-blur-xs p-4">
+    <div class="bg-white w-full max-w-md rounded-[28px] p-6 border border-fresh-border shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center space-x-3">
+          <div class="w-11 h-11 rounded-2xl bg-fresh-lime text-fresh-primary flex items-center justify-center shrink-0">
+            <i class="ph-bold ph-printer text-2xl"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-extrabold text-fresh-charcoal">Konfirmasi Cetak Struk</h3>
+            <p class="text-xs text-fresh-slate">Printer Thermal Epson TM-T82 (58mm) • Siap</p>
+          </div>
+        </div>
+        <button type="button" onclick="closePrintReceiptModal()" class="w-8 h-8 rounded-full bg-fresh-mint hover:bg-red-100 text-fresh-charcoal hover:text-red-600 flex items-center justify-center">
+          <i class="ph-bold ph-x text-sm"></i>
+        </button>
+      </div>
+
+      <div class="bg-fresh-canvas rounded-2xl p-4 border border-dashed border-fresh-primary/40 space-y-2.5 text-xs">
+        <div class="text-center border-b border-dashed border-fresh-border pb-2.5">
+          <p class="font-extrabold text-fresh-charcoal">FreshPOS Buah & Sayur</p>
+          <p id="modalReceiptTrxMeta" class="text-[11px] text-fresh-slate">#TRX-160926-0068 • 16 Sep 2026</p>
+        </div>
+        <div id="modalReceiptItemsList" class="space-y-1.5 border-b border-dashed border-fresh-border pb-2.5"></div>
+        <div class="space-y-1 text-[11px]">
+          <div class="flex justify-between text-fresh-slate">
+            <span>Metode Pembayaran</span>
+            <span id="modalReceiptMethod" class="font-bold text-fresh-primary">Tunai (Cash)</span>
+          </div>
+          <div class="flex justify-between text-fresh-slate">
+            <span>Total Berat</span>
+            <span id="modalReceiptWeight" class="font-bold text-fresh-charcoal">430 g</span>
+          </div>
+          <div class="flex justify-between text-sm font-extrabold text-fresh-primary pt-1">
+            <span>TOTAL CETAK</span>
+            <span id="modalReceiptTotal">Rp24.087</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-3 rounded-xl bg-fresh-mint border border-fresh-border flex items-center space-x-2.5 text-xs">
+        <i class="ph-fill ph-check-circle text-fresh-primary text-base shrink-0"></i>
+        <span class="text-fresh-charcoal font-medium">Kertas struk thermal siap. Klik <strong>Cetak Sekarang</strong> untuk mengeluarkan struk.</span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button type="button" onclick="closePrintReceiptModal()" class="py-3 rounded-xl bg-fresh-mint text-fresh-charcoal font-extrabold text-xs">Batal</button>
+        <button type="button" id="btnConfirmPrintNow" onclick="confirmPrintReceiptNow()" class="py-3 rounded-xl bg-fresh-primary hover:bg-fresh-dark text-white font-extrabold text-xs flex items-center justify-center space-x-2 shadow-md">
+          <i class="ph-bold ph-printer"></i>
+          <span>Cetak Sekarang</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <aside class="w-full lg:w-60 lg:h-full bg-fresh-primary text-white flex flex-col justify-between p-5 shrink-0">
+    <div class="space-y-7">
+      <a href="beranda.html" class="flex items-center space-x-3 px-1 pt-1">
+        <div class="w-9 h-9 rounded-full overflow-hidden shrink-0">
+          <img
+              src="Assets/Logo FreshPOS.png"
+              alt="Logo FreshPOS"
+              onerror="this.onerror=null; this.src='../Assets/Logo FreshPOS.png';"
+              class="w-full h-full object-cover"
+            >
+        </div>
+        <span class="text-lg font-extrabold tracking-tight text-white">FreshPOS</span>
+      </a>
+
+      <div class="space-y-1.5">
+        <p class="text-[10px] font-bold uppercase tracking-widest text-white/60 px-3 mb-2">WORKSPACE KASIR</p>
+        <nav class="space-y-1 text-xs">
+          <a href="kasir.html" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl bg-white/15 text-white font-extrabold">
+            <div class="flex items-center space-x-3">
+              <span class="text-white/70 font-bold text-[11px]">01</span>
+              <span>Kasir & Pembayaran</span>
+            </div>
+          </a>
+          <a href="produk-stok.html" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-white/75 hover:bg-white/10">
+            <div class="flex items-center space-x-3">
+              <span class="text-white/50 font-bold text-[11px]">02</span>
+              <span>Produk & stok</span>
+            </div>
+            <span class="min-w-[26px] h-6 px-2 rounded-full bg-fresh-lime text-fresh-primary text-[10px] font-extrabold inline-flex items-center justify-center">25</span>
+          </a>
+          <a href="laporan-penjualan.html" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-white/75 hover:bg-white/10">
+            <div class="flex items-center space-x-3">
+              <span class="text-white/50 font-bold text-[11px]">03</span>
+              <span>Laporan penjualan</span>
+            </div>
+            <span class="min-w-[26px] h-6 px-2 rounded-full bg-fresh-lime text-fresh-primary text-[10px] font-extrabold inline-flex items-center justify-center">2</span>
+          </a>
+          <a href="kendala-tutup-register.html" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-white/75 hover:bg-white/10">
+            <div class="flex items-center space-x-3">
+              <span class="text-white/50 font-bold text-[11px]">04</span>
+              <span>Kendala produk</span>
+            </div>
+            <span class="min-w-[26px] h-6 px-2 rounded-full bg-fresh-lime text-fresh-primary text-[10px] font-extrabold inline-flex items-center justify-center">2</span>
+          </a>
+        </nav>
+      </div>
+    </div>
+
+    <div class="space-y-3 pt-4">
+      <div class="bg-fresh-tealCard rounded-2xl p-3.5">
+        <span class="text-[10px] font-extrabold uppercase tracking-wider text-fresh-lime">REGISTER #01</span>
+        <p class="text-xs font-bold text-white mt-0.5">Shift pagi · Aktif</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- RIGHT CONTENT -->
+  <div class="flex-1 lg:h-full flex flex-col min-w-0 overflow-hidden">
+    <header class="bg-white border-b border-fresh-border px-6 md:px-8 py-4 flex items-center justify-between shrink-0">
+      <div>
+        <p class="text-[11px] text-fresh-slate font-medium">FreshPOS / Operasional / Checkout</p>
+        <h1 id="pageMainHeader" class="text-2xl font-extrabold text-fresh-charcoal tracking-tight">Pembayaran</h1>
+      </div>
+      <div class="flex items-center space-x-4">
+        <a href="kasir.html" class="px-4 py-2 rounded-xl bg-fresh-mint hover:bg-fresh-lime text-fresh-primary font-extrabold text-xs">
+          ← Kembali ke Kasir
+        </a>
+        <div class="text-right hidden sm:block">
+          <p class="text-xs font-extrabold text-fresh-charcoal">Bianca Aurelia S.</p>
+          <p class="text-[11px] font-medium text-fresh-primary mt-0.5">Online • Kasir / Register 01</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- VIEW 1: PEMBAYARAN -->
+    <div id="view-pembayaran" class="flex-1 overflow-y-auto px-6 md:px-8 py-5">
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <div class="xl:col-span-8 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-xl font-extrabold text-fresh-charcoal">Pilih metode pembayaran</h2>
+              <p class="text-xs text-fresh-slate">Mendukung uang tunai (Cash), Kartu Debit EDC, atau scan QRIS Dinamis.</p>
+            </div>
+            <span id="activeMethodBadge" class="px-3.5 py-1.5 rounded-full bg-fresh-lime text-fresh-primary font-extrabold text-xs">
+              Metode: Tunai (Cash)
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <button type="button" id="pay-tab-Cash" onclick="selectPaymentMethod('Cash')" class="p-4 rounded-2xl border-2 border-fresh-primary bg-fresh-mint/70 text-left flex items-center space-x-3.5">
+              <div class="w-11 h-11 rounded-xl bg-fresh-primary text-fresh-lime flex items-center justify-center shrink-0">
+                <i class="ph-duotone ph-money text-2xl"></i>
+              </div>
+              <div>
+                <p class="text-xs font-extrabold text-fresh-charcoal">Tunai (Cash)</p>
+                <p class="text-[11px] text-fresh-slate">Hitung kembalian otomatis</p>
+              </div>
+            </button>
+
+            <button type="button" id="pay-tab-Debit" onclick="selectPaymentMethod('Debit')" class="p-4 rounded-2xl border border-fresh-border bg-white text-left flex items-center space-x-3.5">
+              <div class="w-11 h-11 rounded-xl bg-fresh-mint text-fresh-primary flex items-center justify-center shrink-0">
+                <i class="ph-duotone ph-credit-card text-2xl"></i>
+              </div>
+              <div>
+                <p class="text-xs font-extrabold text-fresh-charcoal">Kartu Debit</p>
+                <p class="text-[11px] text-fresh-slate">Mesin EDC BCA / Mandiri / BRI</p>
+              </div>
+            </button>
+
+            <button type="button" id="pay-tab-QRIS" onclick="selectPaymentMethod('QRIS')" class="p-4 rounded-2xl border border-fresh-border bg-white text-left flex items-center space-x-3.5">
+              <div class="w-11 h-11 rounded-xl bg-fresh-mint text-fresh-primary flex items-center justify-center shrink-0">
+                <i class="ph-duotone ph-qr-code text-2xl"></i>
+              </div>
+              <div>
+                <p class="text-xs font-extrabold text-fresh-charcoal">QRIS Dinamis</p>
+                <p class="text-[11px] text-fresh-slate">Scan e-Wallet & m-Banking</p>
+              </div>
+            </button>
+          </div>
+
+          <!-- PANEL CASH -->
+          <div id="payment-panel-Cash" class="bg-white rounded-[24px] p-6 border border-fresh-border shadow-card space-y-5">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-fresh-charcoal mb-1.5">Uang Tunai Diterima (Rp)</label>
+                <input type="number" id="cashReceivedInput" value="50000" oninput="handleCashInput(this.value)" class="w-full px-4 py-3.5 rounded-2xl bg-fresh-mint border border-fresh-border text-base font-extrabold text-fresh-primary">
+              </div>
+              <div class="p-4 rounded-2xl bg-fresh-canvas border border-fresh-border flex flex-col justify-center">
+                <span class="text-xs font-semibold text-fresh-slate">Uang Kembalian Pelanggan</span>
+                <p id="cashChangeDisplay" class="text-2xl font-extrabold text-fresh-primary mt-0.5">Rp25.913</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+              <button type="button" onclick="setQuickCash(24087)" class="py-2.5 rounded-xl bg-fresh-lime text-fresh-primary font-extrabold text-xs">Uang Pas</button>
+              <button type="button" onclick="setQuickCash(25000)" class="py-2.5 rounded-xl bg-fresh-mint font-bold text-xs">Rp25.000</button>
+              <button type="button" onclick="setQuickCash(50000)" class="py-2.5 rounded-xl bg-fresh-mint font-bold text-xs">Rp50.000</button>
+              <button type="button" onclick="setQuickCash(100000)" class="py-2.5 rounded-xl bg-fresh-mint font-bold text-xs">Rp100.000</button>
+              <button type="button" onclick="setQuickCash(150000)" class="py-2.5 rounded-xl bg-fresh-mint font-bold text-xs">Rp150.000</button>
+            </div>
+          </div>
+
+          <!-- PANEL DEBIT -->
+          <div id="payment-panel-Debit" class="hidden bg-white rounded-[24px] p-6 border border-fresh-border shadow-card">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+              <div class="md:col-span-5">
+                <div class="realistic-debit-card rounded-2xl p-5 text-white shadow-xl space-y-6">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <p class="text-[10px] uppercase tracking-widest text-white/70">KARTU DEBIT</p>
+                      <p id="debitCardBankTitle" class="text-sm font-extrabold">BCA Prioritas / Paspor</p>
+                    </div>
+                    <i class="ph-bold ph-contactless-payment text-2xl text-white/80"></i>
+                  </div>
+                  <div class="flex items-center space-x-3">
+                    <div class="w-11 h-8 rounded-md emv-gold-chip"></div>
+                    <span class="text-[10px] text-white/75 font-mono">CHIP EMV READY</span>
+                  </div>
+                  <div>
+                    <p id="debitCardNumberPreview" class="font-mono text-base font-bold tracking-widest">5248 •••• •••• 8821</p>
+                  </div>
+                </div>
+              </div>
+              <div class="md:col-span-7 space-y-4">
+                <div>
+                  <label class="block text-xs font-bold text-fresh-charcoal mb-1.5">Pilih Bank EDC</label>
+                  <div class="grid grid-cols-4 gap-2">
+                    <button type="button" onclick="selectDebitBank('BCA')" class="py-2.5 rounded-xl bg-fresh-primary text-white font-extrabold text-xs">BCA</button>
+                    <button type="button" onclick="selectDebitBank('Mandiri')" class="py-2.5 rounded-xl bg-fresh-mint text-fresh-charcoal font-bold text-xs">Mandiri</button>
+                    <button type="button" onclick="selectDebitBank('BRI')" class="py-2.5 rounded-xl bg-fresh-mint text-fresh-charcoal font-bold text-xs">BRI</button>
+                    <button type="button" onclick="selectDebitBank('BNI')" class="py-2.5 rounded-xl bg-fresh-mint text-fresh-charcoal font-bold text-xs">BNI</button>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-fresh-charcoal mb-1">4 Digit Akhir Kartu</label>
+                    <input type="text" id="debitLast4Input" maxlength="4" value="8821" class="w-full px-3.5 py-2.5 rounded-xl bg-fresh-mint border border-fresh-border text-xs font-extrabold">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-fresh-charcoal mb-1">Kode Approval EDC</label>
+                    <input type="text" value="APR-90412" class="w-full px-3.5 py-2.5 rounded-xl bg-fresh-mint border border-fresh-border text-xs font-extrabold text-fresh-primary">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PANEL QRIS -->
+          <div id="payment-panel-QRIS" class="hidden bg-white rounded-[24px] p-6 border border-fresh-border shadow-card">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+              <div class="md:col-span-5 flex flex-col items-center">
+                <div class="bg-white p-4 rounded-2xl border-2 border-fresh-primary shadow-md">
+                  <svg viewBox="0 0 120 120" class="w-36 h-36">
+                    <rect width="120" height="120" fill="#ffffff"/>
+                    <rect x="10" y="10" width="30" height="30" fill="#1A2420"/>
+                    <rect x="15" y="15" width="20" height="20" fill="#ffffff"/>
+                    <rect x="20" y="20" width="10" height="10" fill="#2E604A"/>
+                    <rect x="80" y="10" width="30" height="30" fill="#1A2420"/>
+                    <rect x="85" y="15" width="20" height="20" fill="#ffffff"/>
+                    <rect x="90" y="20" width="10" height="10" fill="#2E604A"/>
+                    <rect x="10" y="80" width="30" height="30" fill="#1A2420"/>
+                    <rect x="15" y="85" width="20" height="20" fill="#ffffff"/>
+                    <rect x="20" y="90" width="10" height="10" fill="#2E604A"/>
+                    <rect x="52" y="52" width="16" height="16" fill="#2E604A"/>
+                  </svg>
+                </div>
+                <p class="text-[11px] font-extrabold text-fresh-charcoal mt-2">NMID: ID1026004928114</p>
+              </div>
+              <div class="md:col-span-7 space-y-2">
+                <span class="inline-block px-3 py-1 rounded-full bg-fresh-lime text-fresh-primary font-extrabold text-[11px]">QRIS Siap Dipindai</span>
+                <h3 class="text-lg font-extrabold text-fresh-charcoal">QRIS FreshPOS Malang</h3>
+                <p class="text-2xl font-extrabold text-fresh-primary">Rp24.087</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT 4 COLS -->
+        <div class="xl:col-span-4">
+          <div class="bg-white rounded-[24px] p-5 border border-fresh-border shadow-card space-y-4">
+            <div class="flex items-start justify-between border-b border-fresh-border pb-3">
+              <div>
+                <h3 class="text-base font-extrabold text-fresh-charcoal">Rincian Belanja</h3>
+                <p class="text-xs text-fresh-slate">Satuan berat dalam gram (g)</p>
+              </div>
+              <span class="px-3 py-1 rounded-xl bg-fresh-mint text-fresh-primary font-extrabold text-xs">430 g</span>
+            </div>
+
+            <div class="divide-y divide-fresh-border text-xs">
+              <div class="py-2 flex justify-between">
+                <div>
+                  <p class="font-extrabold text-fresh-charcoal">Persik</p>
+                  <p class="text-[10px] text-fresh-slate">250 g × Rp40.000/kg</p>
+                </div>
+                <span class="font-bold">Rp10.000</span>
+              </div>
+              <div class="py-2 flex justify-between">
+                <div>
+                  <p class="font-extrabold text-fresh-charcoal">Rasberi</p>
+                  <p class="text-[10px] text-fresh-slate">180 g × Rp65.000/kg</p>
+                </div>
+                <span class="font-bold">Rp11.700</span>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-fresh-mint/80 space-y-2 text-xs">
+              <div class="flex justify-between text-fresh-slate">
+                <span>Metode Bayar</span>
+                <span id="paySummaryMethod" class="font-extrabold text-fresh-primary">Tunai (Cash)</span>
+              </div>
+              <div class="flex justify-between text-fresh-slate">
+                <span>Subtotal</span>
+                <span class="font-bold text-fresh-charcoal">Rp21.700</span>
+              </div>
+              <div class="flex justify-between text-fresh-slate">
+                <span>PPN (11%)</span>
+                <span class="font-bold text-fresh-charcoal">Rp2.387</span>
+              </div>
+              <div class="flex justify-between text-sm font-extrabold text-fresh-primary pt-2 border-t border-fresh-border">
+                <span>Total Tagihan</span>
+                <span>Rp24.087</span>
+              </div>
+            </div>
+
+            <button type="button" onclick="showStrukView()" class="w-full py-3.5 rounded-xl bg-fresh-primary hover:bg-fresh-dark text-white font-extrabold text-xs flex items-center justify-center space-x-2 shadow-md">
+              <i class="ph-bold ph-check-circle text-base"></i>
+              <span>Konfirmasi & Lihat Struk</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 2: PRATINJAU STRUK THERMAL -->
+    <div id="view-struk" class="hidden flex-1 overflow-y-auto px-6 md:px-8 py-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-extrabold text-fresh-charcoal">Pratinjau struk</h2>
+          <p class="text-xs text-fresh-slate">Detail berat (gram), metode pembayaran, dan nominal mengikuti transaksi yang diselesaikan.</p>
+        </div>
+        <a href="kasir.html" class="px-5 py-2.5 rounded-xl bg-fresh-primary hover:bg-fresh-dark text-white font-extrabold text-xs">
+          + Transaksi Baru
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-6 flex justify-center">
+          <div class="bg-white w-full max-w-md rounded-[28px] p-7 border border-fresh-border shadow-card space-y-5">
+            <div class="text-center space-y-1.5 border-b border-dashed border-fresh-border pb-4">
+              <h3 class="text-base font-extrabold text-fresh-charcoal">FreshPOS Buah & Sayur</h3>
+              <p class="text-[11px] text-fresh-slate">Jl. Soekarno Hatta No. 24, Kota Malang</p>
+              <p class="text-[11px] text-fresh-slate">Telp: (0341) 552-890</p>
+            </div>
+
+            <div class="space-y-1.5 text-xs border-b border-dashed border-fresh-border pb-4">
+              <div class="flex justify-between"><span class="text-fresh-slate">No. Struk</span><span class="font-extrabold">#TRX-160926-0068</span></div>
+              <div class="flex justify-between"><span class="text-fresh-slate">Tanggal & Waktu</span><span class="font-bold">16 Sep 2026 • 09:09 WIB</span></div>
+              <div class="flex justify-between"><span class="text-fresh-slate">Kasir / Register</span><span class="font-bold">Bianca Aurelia S. (#01)</span></div>
+              <div class="flex justify-between"><span class="text-fresh-slate">Metode Bayar</span><span id="receiptPaymentMethod" class="font-extrabold text-fresh-primary">Tunai (Cash)</span></div>
+            </div>
+
+            <div class="space-y-2.5 border-b border-dashed border-fresh-border pb-4 text-xs">
+              <div class="flex justify-between">
+                <div><p class="font-extrabold">Persik</p><p class="text-[10px] text-fresh-slate">250 g × Rp40.000/kg</p></div>
+                <span class="font-extrabold">Rp10.000</span>
+              </div>
+              <div class="flex justify-between">
+                <div><p class="font-extrabold">Rasberi</p><p class="text-[10px] text-fresh-slate">180 g × Rp65.000/kg</p></div>
+                <span class="font-extrabold">Rp11.700</span>
+              </div>
+            </div>
+
+            <div class="space-y-1.5 text-xs">
+              <div class="flex justify-between text-fresh-slate"><span>Total Berat</span><span class="font-extrabold text-fresh-charcoal">430 g</span></div>
+              <div class="flex justify-between text-fresh-slate"><span>Subtotal</span><span class="font-bold text-fresh-charcoal">Rp21.700</span></div>
+              <div class="flex justify-between text-fresh-slate"><span>PPN (11%)</span><span class="font-bold text-fresh-charcoal">Rp2.387</span></div>
+              <div class="flex justify-between text-sm font-extrabold text-fresh-primary pt-1"><span>TOTAL BAYAR</span><span>Rp24.087</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6">
+          <div class="bg-white rounded-[28px] p-6 border border-fresh-border shadow-card space-y-5">
+            <div class="flex items-center space-x-3.5">
+              <div class="w-11 h-11 rounded-2xl bg-fresh-lime text-fresh-primary flex items-center justify-center shrink-0">
+                <i class="ph-bold ph-check-circle text-2xl"></i>
+              </div>
+              <div>
+                <h3 class="text-base font-extrabold text-fresh-charcoal">Transaksi Selesai & Tersimpan</h3>
+                <p class="text-xs text-fresh-slate">Stok produk telah otomatis dikurangi sesuai berat gram pembelian.</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button type="button" onclick="openPrintReceiptModal()" class="py-3.5 px-4 rounded-2xl bg-fresh-primary hover:bg-fresh-dark text-white font-extrabold text-xs flex items-center justify-center space-x-2 shadow-md">
+                <i class="ph-bold ph-printer text-base"></i>
+                <span>Cetak Struk Thermal</span>
+              </button>
+              <a href="kasir.html" class="py-3.5 px-4 rounded-2xl bg-fresh-mint hover:bg-fresh-lime text-fresh-primary font-extrabold text-xs flex items-center justify-center space-x-2">
+                <i class="ph-bold ph-shopping-cart text-base"></i>
+                <span>Kembali ke Kasir</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let selectedMethod = 'Cash';
+    let selectedBank = 'BCA';
+    const GRAND_TOTAL = 24087;
+
+    function selectPaymentMethod(m) {
+      selectedMethod = m;
+      ['Cash', 'Debit', 'QRIS'].forEach(item => {
+        document.getElementById(`pay-tab-${item}`).className = item === m
+          ? 'p-4 rounded-2xl border-2 border-fresh-primary bg-fresh-mint/70 text-left flex items-center space-x-3.5'
+          : 'p-4 rounded-2xl border border-fresh-border bg-white text-left flex items-center space-x-3.5';
+        document.getElementById(`payment-panel-${item}`).classList.toggle('hidden', item !== m);
+      });
+      const label = m === 'Cash' ? 'Tunai (Cash)' : m === 'Debit' ? `Kartu Debit (${selectedBank})` : 'QRIS Dinamis (Verified)';
+      document.getElementById('paySummaryMethod').textContent = label;
+      document.getElementById('activeMethodBadge').textContent = `Metode: ${label}`;
+      document.getElementById('receiptPaymentMethod').textContent = label;
+      document.getElementById('modalReceiptMethod').textContent = label;
+    }
+
+    function handleCashInput(val) {
+      const change = (parseInt(val) || 0) - GRAND_TOTAL;
+      document.getElementById('cashChangeDisplay').textContent = change >= 0
+        ? `Rp${change.toLocaleString('id-ID')}`
+        : `-Rp${Math.abs(change).toLocaleString('id-ID')}`;
+    }
+
+    function setQuickCash(val) {
+      document.getElementById('cashReceivedInput').value = val;
+      handleCashInput(val);
+    }
+
+    function selectDebitBank(bank) {
+      selectedBank = bank;
+      document.getElementById('debitCardBankTitle').textContent = `${bank} Prioritas / Paspor`;
+      selectPaymentMethod('Debit');
+    }
+
+    function showStrukView() {
+      document.getElementById('view-pembayaran').classList.add('hidden');
+      document.getElementById('view-struk').classList.remove('hidden');
+      document.getElementById('pageMainHeader').textContent = 'Struk transaksi';
+    }
+
+    function openPrintReceiptModal() {
+      document.getElementById('modalReceiptItemsList').innerHTML = `
+        <div class="flex justify-between"><span>Persik (250g)</span><span class="font-bold">Rp10.000</span></div>
+        <div class="flex justify-between"><span>Rasberi (180g)</span><span class="font-bold">Rp11.700</span></div>
+      `;
+      const m = document.getElementById('printReceiptAlertModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closePrintReceiptModal() {
+      const m = document.getElementById('printReceiptAlertModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function confirmPrintReceiptNow() {
+      const btn = document.getElementById('btnConfirmPrintNow');
+      btn.innerHTML = '<span>Mencetak...</span>';
+      setTimeout(() => {
+        btn.innerHTML = '<i class="ph-bold ph-printer"></i><span>Cetak Sekarang</span>';
+        closePrintReceiptModal();
+        const t = document.getElementById('toastNotification');
+        t.classList.remove('hidden');
+        t.classList.add('flex');
+        setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 2500);
+      }, 900);
+    }
+  </script>
+</body>
+</html>
